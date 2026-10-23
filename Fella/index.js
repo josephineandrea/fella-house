@@ -174,10 +174,8 @@ function gerak_mulut(buka_gak) {
             let posisiY = startY + (j * ukuranKotak) - 64;
 
             if (buka_gak) {
-                console.log("a - Mulut Buka");
                 lib.kotak(posisiX, posisiY, A);
             } else {
-                console.log("b - Mulut Tutup");
                 if (j != 31) {
                     lib.kotak(posisiX, posisiY, T);
                 } else {
