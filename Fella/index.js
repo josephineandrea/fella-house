@@ -11,11 +11,11 @@ let matrix = new matrixLib(canvas, imageData)
 const gambarFella = new Image();
 gambarFella.src = 'Gambar char fella.jpg'; 
 
-gambarFella.onload = function() {
-    ctx.globalAlpha = 0.4
-    ctx.drawImage(gambarFella, 50, 105, 250, 350);
-    ctx.globalAlpha = 0.1
-};
+// gambarFella.onload = function() {
+//     ctx.globalAlpha = 0.4
+//     ctx.drawImage(gambarFella, 50, 105, 250, 350);
+//     ctx.globalAlpha = 0.1
+// };
 
 lib.lingkaran_polar(300,300,20,{r:1,g:1,b:1})
 
