@@ -6,33 +6,6 @@ const ctx = canvas.getContext("2d")
 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
 
 let lib = new grafLib(canvas, imageData)
-let matrix = new matrixLib(canvas, imageData)
-
-lib.lingkaran_polar(300,300,20,{r:1,g:1,b:1})
-
-let koordinat_atap = [
-    {x:521.561, y:137.6431},
-    {x:628.7495, y:137.3232},
-    {x:593.5, y:227.5},
-    {x:472.2579, y:228.7622}
-]
-
-let batas_bawah = [
-    {x:501.3229,y:401},
-    {x:1010.3229,y:401},   
-]
-
-let frame_fellanya  = [
-    {x:50,y:171},
-    {x:50,y:400},
-    {x:300,y:400},
-    {x:300,y:171}
-]
-lib.polygon(koordinat_atap,1,1,1)
-lib.polygon(batas_bawah,1,1,1)
-lib.polygon(frame_fellanya ,1,1,1)
-
-ctx.putImageData(imageData, 0, 0)
 
 const daftarDialog = [
     "Halloo semua aku fellaa aku mau kenalan dlu dungg",
