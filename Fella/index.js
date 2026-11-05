@@ -1,57 +1,13 @@
-import grafLib from "../lib/graflib.js"
-import matrixLib from "../lib/matriks.js"
-
-const canvas = document.querySelector("#mycanvas")
-const ctx = canvas.getContext("2d")
-const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
-
-let lib = new grafLib(canvas, imageData)
-let matrix = new matrixLib(canvas, imageData)
-let btn_buka = document.querySelector("#buka")
-let btn_tutup = document.querySelector("#tutup")
-
-const gambarFella = new Image();
-gambarFella.src = 'Gambar char fella.jpg'; 
-
-// gambarFella.onload = function() {
-//     ctx.globalAlpha = 0.4
-//     ctx.drawImage(gambarFella, 50, 105, 250, 350);
-//     ctx.globalAlpha = 0.1
-// };
-
-lib.lingkaran_polar(300,300,20,{r:1,g:1,b:1})
-
-
-let koordinat_atap = [
-    {x:521.561, y:137.6431},
-    {x:628.7495, y:137.3232},
-    {x:593.5, y:227.5},
-    {x:472.2579, y:228.7622}
-]
-
-let batas_bawah = [
-    {x:501.3229,y:401},
-    {x:1010.3229,y:401},   
-]
-
-let frame_fellanya  = [
-    {x:50,y:171},
-    {x:50,y:400},
-    {x:300,y:400},
-    {x:300,y:171}
-]
-lib.polygon(koordinat_atap,1,1,1)
-lib.polygon(batas_bawah,1,1,1)
-lib.polygon(frame_fellanya ,1,1,1)
+// Valentino Hose - 2472026
 
 const _ = null
 const A = {r:46, g:46, b:46}
-const B = {r:61,g:61,b:63}
+const B = {r:61, g:61, b:63}
 const C = {r:242, g:198, b:163}
 const D = {r:123, g:71, b:44}
 const E = {r:48, g:65, b:83}
 const F = {r:87, g:113, b:138}
-const G = {r:202,g:193,b:188}
+const G = {r:202, g:193, b:188}
 const H = {r:79, g:78, b:84}
 const I = {r:67, g:66, b:72}
 const J = {r:148, g:172, b:198}
@@ -69,12 +25,11 @@ const S = {r:109, g:100, b:93}
 
 const T = {r:248, g:210, b:171}
 const U = {r:245, g:165, b:138}
-const V = {r:202,g: 126, b:86}
+const V = {r:202, g:126, b:86}
 const W = {r:209, g:140, b:101}
 
-
 const karakter_pixel = [
-    [A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,A,A,A,A,A,A,A,A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
+    [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,A,A,A,A,A,A,A,A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,A,A,Q,B,R,R,A,S,S,Q,A,A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,A,A,R,S,Q,S,Q,A,A,S,S,Q,R,A,A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,A,A,Q,B,S,S,S,R,A,R,S,Q,B,S,Q,A,A,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
@@ -131,92 +86,55 @@ const karakter_pixel = [
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,G,G,G,G,G,G,G,G,A,A,I,I,I,H,H,A,G,A,A,A,I,I,H,H,A,A,G,G,G,G,G,G,G,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,G,G,G,G,G,G,G,A,A,A,A,A,A,A,G,G,G,A,A,A,A,A,A,G,G,G,G,G,G,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
     [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
-    [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_],
-    
-];
-// 14 15 16
-// 30 31 32
+    [_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,G,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_]
+]
 
-// 14 30
-// 14 31
-// 14 32
-
-// 15 30
-// 15 31
-// 15 32
-
-// 16 30
-// 16 31
-// 16 32
-const ukuranKotak = 4; 
-let startX = 50 + 3; 
-let startY = 172 + 2;
-for (let baris = 0; baris < karakter_pixel.length; baris++) {
-    for (let kolom = 0; kolom < karakter_pixel[baris].length; kolom++) {
-        
-        let warna = karakter_pixel[baris][kolom];
-        
-        if (warna !== null) {
-            let posisiX = startX + (kolom * ukuranKotak);
-            let posisiY = startY + (baris * ukuranKotak);
-            lib.kotak(posisiX, posisiY, warna);
+const ukuranKotak = 4
+let startX = 50 + 3
+let startY = 172 + 2
+export function gambar_fella(lib) {
+    for (let baris = 0; baris < karakter_pixel.length; baris++) {
+        for (let kolom = 0; kolom < karakter_pixel[baris].length; kolom++) {
+            let warna = karakter_pixel[baris][kolom]
+            if (warna !== null) {
+                let posisiX = startX + (kolom * ukuranKotak)
+                let posisiY = startY + (baris * ukuranKotak)
+                lib.kotak(posisiX, posisiY, warna)
+            }
         }
     }
+
+    // Detail mata kanan
+    lib.dda_line(187, 224, 187, 227, B)
+    lib.dda_line(188, 224, 188, 227, B)
+    lib.dda_line(187, 220, 187, 223, A)
+    lib.dda_line(188, 220, 188, 223, A)
+
+    // Detail mata kiri
+    lib.dda_line(167, 224, 167, 227, B)
+    lib.dda_line(168, 224, 168, 227, B)
+    lib.dda_line(167, 220, 167, 223, A)
+    lib.dda_line(168, 220, 168, 223, A)
+
+    lib.dda_line(151, 388, 170, 388, A)
+    lib.dda_line(191, 388, 206, 388, A)
+    lib.dda_line(219, 311, 219, 319, D)
 }
-
-
-let buka = true;
-
-function gerak_mulut(buka_gak) {
+export function gerak_mulut(lib, buka_gak) {
     for (let i = 14; i < 17; i++) {
         for (let j = 30; j < 33; j++) {
-            let posisiX = startX + (i * ukuranKotak) + 64;
-            let posisiY = startY + (j * ukuranKotak) - 64;
+            let posisiX = startX + (i * ukuranKotak) + 64
+            let posisiY = startY + (j * ukuranKotak) - 64
 
             if (buka_gak) {
-                lib.kotak(posisiX, posisiY, A);
+                lib.kotak(posisiX, posisiY, A)
             } else {
                 if (j != 31) {
-                    lib.kotak(posisiX, posisiY, T);
+                    lib.kotak(posisiX, posisiY, T)
                 } else {
-                    lib.kotak(posisiX, posisiY, A);
+                    lib.kotak(posisiX, posisiY, A)
                 }
             }
         }
     }
-    ctx.putImageData(imageData, 0, 0);
-    buka = !buka_gak; 
 }
-let gerakin_mulut = setInterval(() => {
-    gerak_mulut(buka);
-}, 300);
-// setInterval(()=>{gerak_mulut(buka),3000})
-// btn_buka.addEventListener("click",function(){
-//     buka = true
-//     gerak_mulut()
-// })
-btn_tutup.addEventListener("click",function(){
-    clearInterval(gerakin_mulut)
-    buka = false
-    gerak_mulut(buka)
-})
-
-// tambahan detail mata kanan
-lib.dda_line(187,224,187,227,B)
-lib.dda_line(188,224,188,227,B)
-lib.dda_line(187,220,187,223,A)
-lib.dda_line(188,220,188,223,A)
-// tambahan detail mata kiri
-lib.dda_line(167,224,167,227,B)
-lib.dda_line(168,224,168,227,B)
-lib.dda_line(167,220,167,223,A)
-lib.dda_line(168,220,168,223,A)
-
-// tamabahn detail sepatu
-lib.dda_line(151,388,170,388,A) //KIRI
-lib.dda_line(191,388,206,388,A) //KANAN
-
-// tamabahn detail tangan kanan
-lib.dda_line(219,311,219,319,D)
-
-ctx.putImageData(imageData, 0, 0)
