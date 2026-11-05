@@ -232,6 +232,8 @@ function restart_game(){
 
     letak_spons_baris = 1;
     letak_spons_kolom = 1;
+    kolom_terakhir = 1;
+    baris_terakhir = 1;
     lib.clearScreen(context,canvas_handler);
     make_game();
 }
@@ -348,13 +350,13 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
     lib.polygon(koordinat_spons, 0, 0, 0);
     lib.floodFillStack(Math.round(koordinat_spons[0].x)+5, Math.round(koordinat_spons[0].y)+5, {r:0,g:0,b:0}, warna_spons_cat);
 
+    context.putImageData(lib.image_data,0,0);
     document.fonts.ready.then(()=>{
         pick_color_text();
         sisa_cat_text();
         restart_text();
     });
 
-    context.putImageData(lib.image_data,0,0);
     geser = requestAnimationFrame(()=>translate_spons(arrow_key,x_akhir,y_akhir,target_kolom,target_baris));
 }
 
