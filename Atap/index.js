@@ -125,7 +125,7 @@ function gambar() {
             image_data.data[idx + 3] = 0;
         }
     }
-    lib.sponge(posisi, inner, out, ukuran, ukuran);
+    lib.sponge2(posisi.x, posisi.y, ukuran, inner);
     context.putImageData(image_data, 0, 0);
 }
 
