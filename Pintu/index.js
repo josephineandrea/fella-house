@@ -248,7 +248,7 @@ function gambar() {
         }
     }
     gambardinding();
-    lib.sponge(posisi, inner, out);
+    lib.sponge2(posisi.x, posisi.y, 90, inner);
     context.putImageData(image_data, 0, 0);
     context.fillStyle = "rgba(20, 20, 20, 0.85)";
     context.fillRect(0, 0, canvas_handler.width, 36);
