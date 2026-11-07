@@ -128,8 +128,8 @@ function color_container(){
 let warna_spons_cat = koleksi_warna[9];
 canvas_handler.addEventListener("click",(vt)=>{
     let acuan_canvas = canvas_handler.getBoundingClientRect();
-    let x = vt.clientX - acuan_canvas.left;
-    let y = vt.clientY - acuan_canvas.top;
+    let x = (vt.clientX - acuan_canvas.left)*(canvas_handler.width/acuan_canvas.width);
+    let y = (vt.clientY - acuan_canvas.top)*(canvas_handler.height/acuan_canvas.height);
 
     if(x>=90 && x<=450 && y>=440 &&y<=475){
         restart_game();
@@ -165,6 +165,13 @@ canvas_handler.addEventListener("click",(vt)=>{
             warna_spons_cat = koleksi_warna[9];
         }
     }
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
+    context.putImageData(lib.image_data, 0, 0);
+    document.fonts.ready.then(()=>{
+        pick_color_text();
+        sisa_cat_text();
+        restart_text();
+    });
 })
 
 // Fungsi IV
@@ -230,9 +237,7 @@ function make_game(){
     color_container();
     make_restart_button();
     gambar_penghambat_map();
-    lib.polygon(koordinat_spons, warna_spons_cat.r, warna_spons_cat.g, warna_spons_cat.b);
-    lib.floodFillStack(koordinat_spons[0].x+5, koordinat_spons[0].y+5, {r:0,g:0,b:0}, warna_spons_cat);
-    lib.polygon(koordinat_spons, 0,0,0);
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
     lib.polygon(koordinat_dinding, 0, 0, 0);
     
     context.putImageData(imageData,0,0);
@@ -265,6 +270,29 @@ function restart_game(){
     make_game();
 }
 
+function cek_win(){
+    let ada_angka_nol = false;
+    for(let i=0;i<22;i++){
+        for(let j=0;j<14;j++){
+            if(maze_map[j][i] == 0){
+                ada_angka_nol = true;
+            }
+        }
+    }
+
+    if(ada_angka_nol == false){
+        cancelAnimationFrame(geser);
+        masih_animasi = true;
+        localStorage.setItem("jendela_finish","true");
+        localStorage.setItem("warna_jendela",JSON.stringify(warna_spons_cat));
+        localStorage.setItem("baru_selesai", "jendela");
+        setTimeout(() => {
+            alert("Yeay! Jendela berhasil dicat!");
+            window.location.href = "../Main/index.html";
+        }, 100);
+    }
+}
+
 // Fungsi VII
 // Fungsi untuk menggerakan spons
 function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris){
@@ -273,6 +301,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_kolom = target_kolom;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(10,0);
@@ -283,6 +312,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_kolom = target_kolom;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(-10,0);
@@ -293,6 +323,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_baris = target_baris;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(0,-10);
@@ -303,6 +334,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_baris = target_baris;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(0,10);
@@ -371,8 +403,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
         }
     }
 
-    lib.polygon(koordinat_spons, 0, 0, 0);
-    lib.floodFillStack(Math.round(koordinat_spons[0].x)+5, Math.round(koordinat_spons[0].y)+5, {r:0,g:0,b:0}, warna_spons_cat);
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
 
     context.putImageData(lib.image_data,0,0);
     document.fonts.ready.then(()=>{

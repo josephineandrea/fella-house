@@ -12,7 +12,7 @@ let lib = new grafLib(canvas_handler, imageData);
 let matriks_lib = new matrixLib();
 
 // Variabel untuk kebutuhan game (sisa cat) dan animasi request animation frame
-let sisa_cat = 300;
+let sisa_cat = 400;
 let geser;
 let masih_animasi = false;
 
@@ -128,8 +128,8 @@ function color_container(){
 let warna_spons_cat = koleksi_warna[1];
 canvas_handler.addEventListener("click",(vt)=>{
     let acuan_canvas = canvas_handler.getBoundingClientRect();
-    let x = vt.clientX - acuan_canvas.left;
-    let y = vt.clientY - acuan_canvas.top;
+    let x = (vt.clientX - acuan_canvas.left)*(canvas_handler.width/acuan_canvas.width);
+    let y = (vt.clientY - acuan_canvas.top)*(canvas_handler.height/acuan_canvas.height);
 
     if(x>=90 && x<=450 && y>=440 &&y<=475){
         restart_game();
@@ -165,6 +165,13 @@ canvas_handler.addEventListener("click",(vt)=>{
             warna_spons_cat = koleksi_warna[9];
         }
     }
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
+    context.putImageData(lib.image_data, 0, 0);
+    document.fonts.ready.then(()=>{
+        pick_color_text();
+        sisa_cat_text();
+        restart_text();
+    });
 })
 
 // Fungsi IV
@@ -180,6 +187,27 @@ function gambar_penghambat_map() {
         }
     }
 }
+
+// Ini tempat menyimpan penanda kotak kotak di map udah di warna apa belum
+// Kalau 0 = belum di warna
+// Kalau 1 = ini tembok (jadi ga bisa dilewatin, mentok gitu)
+// Nanti akan ada angka 2 selama proses game nya = 2 artinya sudah diwarna
+let maze_map = [
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,1],
+    [1,0,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1],
+    [1,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,1,0,0,0,1],
+    [1,1,1,0,1,1,0,0,0,0,1,1,0,1,0,1,1,1,0,0,0,1],
+    [1,0,0,0,0,0,0,1,0,1,1,1,0,1,1,0,0,0,0,0,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,1],
+    [1,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1,0,0,0,0,0,1],
+    [1,1,1,0,0,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1],
+    [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
+    [1,1,1,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
 
 // Fungsi V
 // Fungsi untuk render ulang stage dinding utama
@@ -204,8 +232,7 @@ function make_game(){
     color_container();
     make_restart_button();
     gambar_penghambat_map();
-    lib.polygon(koordinat_spons, warna_spons_cat.r, warna_spons_cat.g, warna_spons_cat.b);
-    lib.floodFillStack(528, 90, {r:0,g:0,b:0}, warna_spons_cat);
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
     lib.polygon(koordinat_dinding, 0, 0, 0);
     
     context.putImageData(imageData,0,0);
@@ -221,7 +248,7 @@ function make_game(){
 // Fungsi untuk merestart game
 function restart_game(){
     cancelAnimationFrame(geser);
-    sisa_cat = 300;
+    sisa_cat = 400;
     masih_animasi = false;
     koordinat_spons = [
         {x:527, y:89},
@@ -238,26 +265,28 @@ function restart_game(){
     make_game();
 }
 
-// Ini tempat menyimpan penanda kotak kotak di map udah di warna apa belum
-// Kalau 0 = belum di warna
-// Kalau 1 = ini tembok (jadi ga bisa dilewatin, mentok gitu)
-// Nanti akan ada angka 2 selama proses game nya = 2 artinya sudah diwarna
-let maze_map = [
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
-    [1,0,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,1],
-    [1,0,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,0,1],
-    [1,0,1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,1,1,0,0,0,1],
-    [1,1,1,0,1,1,0,0,0,0,1,1,0,1,0,1,1,1,0,0,0,1],
-    [1,0,0,0,0,0,0,1,0,1,1,1,0,1,1,0,0,0,0,0,1,1],
-    [1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,1],
-    [1,1,1,0,0,1,1,1,0,1,1,1,1,1,1,1,0,0,0,0,0,1],
-    [1,1,1,0,0,1,1,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1],
-    [1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
-    [1,1,1,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,1,0,1],
-    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-];
+function cek_win(){
+    let ada_angka_nol = false;
+    for(let i=0;i<22;i++){
+        for(let j=0;j<14;j++){
+            if(maze_map[j][i] == 0){
+                ada_angka_nol = true;
+            }
+        }
+    }
+
+    if(ada_angka_nol == false){
+        cancelAnimationFrame(geser);
+        masih_animasi = true;
+        localStorage.setItem("dinding_utama_finish","true");
+        localStorage.setItem("warna_dinding_utama",JSON.stringify(warna_spons_cat));
+        localStorage.setItem("baru_selesai", "dinding utama");
+        setTimeout(() => {
+            alert("Yeay! Dinding utama berhasil dicat!");
+            window.location.href = "../Main/index.html";
+        }, 100);
+    }
+}
 
 // Fungsi VII
 // Fungsi untuk menggerakan spons
@@ -267,6 +296,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_kolom = target_kolom;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(10,0);
@@ -277,6 +307,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_kolom = target_kolom;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(-10,0);
@@ -287,6 +318,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_baris = target_baris;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(0,-10);
@@ -297,6 +329,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
             cancelAnimationFrame(geser);
             letak_spons_baris = target_baris;
             masih_animasi = false;
+            cek_win();
             return
         }
         let matriks_translasi = matriks_lib.create_translasi(0,10);
@@ -347,8 +380,7 @@ function translate_spons(arrow_key, x_akhir, y_akhir, target_kolom, target_baris
         }
     }
 
-    lib.polygon(koordinat_spons, 0, 0, 0);
-    lib.floodFillStack(Math.round(koordinat_spons[0].x)+5, Math.round(koordinat_spons[0].y)+5, {r:0,g:0,b:0}, warna_spons_cat);
+    lib.sponge2(koordinat_spons[0].x, koordinat_spons[0].y, 22, warna_spons_cat);
 
     context.putImageData(lib.image_data,0,0);
     document.fonts.ready.then(()=>{
