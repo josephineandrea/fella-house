@@ -85,6 +85,54 @@ function gambardindingbatubata() {
     }
 }
 
+function apakah_dinding(x,y){
+    for(let i=0;i<dinding.length;i++){
+        let poly = dinding[i]
+        let x1 = poly[0].x
+        let y1 = poly[0].y
+        let width = poly[1].x-poly[0].x
+        let height = poly[3].y-poly[0].y
+        if(x>=x1 && x<x1+width && y>=y1 && y<y1+height){
+            return true;
+        }
+    }
+    return false;
+}
+
+function apakah_cat(x,y){
+    for(let i=0;i<jejak.length;i++){
+        let jejak =jejak[i];
+        if(x>=jejak.x && x<jejak.x+jejak.w && y>=jejak.y && y<jejak.y+jejak.h){
+            return true;
+        }
+    }
+    return false;
+}
+
+function cek_win(){
+    let ada_yang_belum_dicat = false;
+    for(let i=0;i<10;i++){
+        for(let j=0;j<10;j++){
+            let x_tengah_kotak = 355+(j*54)+27
+            let y_tengah_kotak = 20+(i*54)+27
+
+            if(apakah_dinding(x_tengah_kotak,y_tengah_kotak)==false && apakah_cat(x_tengah_kotak,y_tengah_kotak)==false){
+                ada_yang_belum_dicat = true;
+            }
+        }
+    }
+
+    if(ada_yang_belum_dicat == false){
+        localStorage.setItem("atap_finish", "true");
+        localStorage.setItem("warna_atap", JSON.stringify({r:178,g:34,b:34}));
+        localStorage.setItem("baru_selesai", "atap");
+        setTimeout(() => {
+            alert("Yeay! Atap berhasil dicat!");
+            window.location.href = "../Main/index.html";
+        }, 150);
+    }
+}
+
 function gambarjejak() {
     let warnajejak = { r: 178, g: 34, b: 34 };
     let semua = [];
@@ -199,6 +247,7 @@ function slide(arahx, arahy) {
                         sliding = false;
                         jejak.push(jejaksekarang);
                         jejaksekarang = null;
+                        cek_win()
                     } else {
                         requestAnimationFrame(gerak);
                     }
