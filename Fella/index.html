@@ -1,0 +1,33 @@
+<!-- Valentino Hose -->
+<!-- 2472026 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fella</title>
+    <style>
+        canvas {
+            border: 2px solid black;
+            margin: 0 auto;
+            display: block;
+        }
+    </style>
+    <script type="module">
+        import grafLib from "../lib/graflib.js"
+        import { gambarFella } from "./index.js"
+
+        const canvas = document.querySelector("#mycanvas")
+        const ctx = canvas.getContext("2d")
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
+        const lib = new grafLib(canvas, imageData)
+
+        gambarFella(lib)
+        ctx.putImageData(imageData, 0, 0)
+    </script>
+</head>
+<body>
+    <h1>Fella House</h1>
+    <canvas width="1250" height="530" id="mycanvas"></canvas>
+</body>
+</html>
