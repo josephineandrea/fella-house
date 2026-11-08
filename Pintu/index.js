@@ -58,6 +58,12 @@ function cekpin() {
         kotakinputpin = false;
         showkotakkunci = null;
         gambar();
+        localStorage.setItem("pintu_finish", "true");
+        localStorage.setItem("warna_pintu", JSON.stringify({r:139,g:69,b:19}));
+        localStorage.setItem("baru_selesai", "pintu");
+        setTimeout(()=>{
+            window.location.href = "../Main/index.html";
+        }, 100);
     } else {
         nyawa = 0;
         msg = "PIN Salah! Mengulang dari awal...";

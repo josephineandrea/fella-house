@@ -281,7 +281,7 @@ function cek_win(){
         localStorage.setItem("dinding_utama_finish","true");
         localStorage.setItem("warna_dinding_utama",JSON.stringify(warna_spons_cat));
         localStorage.setItem("baru_selesai", "dinding utama");
-        setTimeout(() => {
+        setTimeout(()=>{
             alert("Yeay! Dinding utama berhasil dicat!");
             window.location.href = "../Main/index.html";
         }, 100);

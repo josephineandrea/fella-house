@@ -126,10 +126,10 @@ function cek_win(){
         localStorage.setItem("atap_finish", "true");
         localStorage.setItem("warna_atap", JSON.stringify({r:178,g:34,b:34}));
         localStorage.setItem("baru_selesai", "atap");
-        setTimeout(() => {
+        setTimeout(()=>{
             alert("Yeay! Atap berhasil dicat!");
             window.location.href = "../Main/index.html";
-        }, 150);
+        }, 100);
     }
 }
 

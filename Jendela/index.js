@@ -286,7 +286,7 @@ function cek_win(){
         localStorage.setItem("jendela_finish","true");
         localStorage.setItem("warna_jendela",JSON.stringify(warna_spons_cat));
         localStorage.setItem("baru_selesai", "jendela");
-        setTimeout(() => {
+        setTimeout(()=>{
             alert("Yeay! Jendela berhasil dicat!");
             window.location.href = "../Main/index.html";
         }, 100);
