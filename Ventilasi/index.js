@@ -7,214 +7,248 @@ const image_data = context.getImageData(0, 0, canvas_handler.width, canvas_handl
 let lib = new graflib(canvas_handler, image_data);
 let mx = new Matrix();
 
+if (!lib.sponge2) {
+    lib.sponge2 = function (x, y, size, warna) {
+        let rx = Math.round(x);
+        let ry = Math.round(y);
+        let s = Math.round(size);
+        let koordinat_sponge = [
+            { x: rx, y: ry },
+            { x: rx + s, y: ry },
+            { x: rx + s, y: ry + s },
+            { x: rx, y: ry + s }
+        ];
+
+        this.polygon(koordinat_sponge, warna.r, warna.g, warna.b);
+        this.floodFillStack(rx + 2, ry + 2, { r: 0, g: 0, b: 0 }, warna);
+        this.polygon(koordinat_sponge, 0, 0, 0);
+
+        let warna_detail_sponge = {
+            r: Math.round(warna.r * 0.7),
+            g: Math.round(warna.g * 0.7),
+            b: Math.round(warna.b * 0.7)
+        };
+
+        this.lingkaran_polar(Math.round(rx + s * 0.3), Math.round(ry + s * 0.35), 2, warna_detail_sponge);
+        this.lingkaran_polar(Math.round(rx + s * 0.7), Math.round(ry + s * 0.3), 3, warna_detail_sponge);
+        this.lingkaran_polar(Math.round(rx + s * 0.45), Math.round(ry + s * 0.7), 2, warna_detail_sponge);
+        this.floodFillStack(Math.round(rx + s * 0.3), Math.round(ry + s * 0.35), warna, warna_detail_sponge);
+        this.floodFillStack(Math.round(rx + s * 0.7), Math.round(ry + s * 0.3), warna, warna_detail_sponge);
+        this.floodFillStack(Math.round(rx + s * 0.45), Math.round(ry + s * 0.7), warna, warna_detail_sponge);
+    };
+}
+
 let inner = { r: 255, g: 233, b: 77 };
+let out = { r: 1, g: 0, b: 0 };
 let ukuran = 54;
 let ukuran_sponge = 54;
-let offset_x = 166;
-let offset_y = 20;
-let jml_kolom = 17;
-let jml_baris = 10;
-
-let level_sekarang = 0;
-let posisi = { x: 0, y: 0 };
+let posisi = { x: 544, y: 398 };
 let sliding = false;
-let jejak = [];
+let jejak = [{ x: 544, y: 398, w: ukuran, h: ukuran }];
 let jejaksekarang = null;
-let kipas_list = [];
-let objek_ventilasi = { x: 0, y: 0, terbuka: false };
-let map_level = [];
+let level = 0;
+let ventilasi = { x: 598, y: 236, w: ukuran, h: ukuran, terbuka: false };
+let datakipas = [];
+let dinding = [];
 
-let daftar_level = [
+let daftarlevel = [
     {
-        start: { r: 7, c: 7 },
-        vent: { r: 4, c: 8 },
+        awal: { x: 544, y: 398 },
+        ventilasi: { x: 598, y: 236, w: ukuran, h: ukuran },
         kipas: [
-            { r: 4, c: 7, arahx: -1, arahy: 0, lubangr: 4, lubangc: 0, tombolr: 5, tombolc: 3 },
-            { r: 4, c: 9, arahx: 1, arahy: 0, lubangr: 4, lubangc: 16, tombolr: 8, tombolc: 15 }
+            { x: 544, y: 236, arahx: -1, arahy: 0, lubangx: 166, lubangy: 236, tombolx: 328, tomboly: 290 },
+            { x: 652, y: 236, arahx: 1, arahy: 0, lubangx: 1030, lubangy: 236, tombolx: 976, tomboly: 452 }
         ],
-        grid: [
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,0,1,0,0,0,1,1,0,0,0,1],
-            [1,0,1,1,1,1,0,1,0,1,0,1,1,0,1,0,1],
-            [1,0,1,1,1,1,0,1,0,1,0,1,1,0,1,0,1],
-            [4,0,0,0,0,0,0,2,3,2,0,0,0,0,0,0,4],
-            [1,0,1,0,0,0,0,0,1,1,1,1,1,1,1,0,1],
-            [1,0,1,0,1,1,1,0,1,1,1,1,1,1,1,0,1],
-            [1,0,1,0,0,0,0,0,1,1,1,1,1,1,1,0,1],
-            [1,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1],
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        dinding: [
+            [{ x: 0, y: 0 }, { x: 220, y: 0 }, { x: 220, y: 580 }, { x: 0, y: 580 }],
+            [{ x: 1030, y: 0 }, { x: 1250, y: 0 }, { x: 1250, y: 580 }, { x: 1030, y: 580 }],
+            [{ x: 220, y: 0 }, { x: 1030, y: 0 }, { x: 1030, y: 74 }, { x: 220, y: 74 }],
+            [{ x: 220, y: 506 }, { x: 1030, y: 506 }, { x: 1030, y: 580 }, { x: 220, y: 580 }],
+            [{ x: 544, y: 74 }, { x: 598, y: 74 }, { x: 598, y: 236 }, { x: 544, y: 236 }],
+            [{ x: 760, y: 74 }, { x: 868, y: 74 }, { x: 868, y: 236 }, { x: 760, y: 236 }],
+            [{ x: 274, y: 128 }, { x: 490, y: 128 }, { x: 490, y: 236 }, { x: 274, y: 236 }],
+            [{ x: 652, y: 128 }, { x: 706, y: 128 }, { x: 706, y: 236 }, { x: 652, y: 236 }],
+            [{ x: 922, y: 128 }, { x: 976, y: 128 }, { x: 976, y: 236 }, { x: 922, y: 236 }],
+            [{ x: 274, y: 290 }, { x: 328, y: 290 }, { x: 328, y: 452 }, { x: 274, y: 452 }],
+            [{ x: 598, y: 290 }, { x: 976, y: 290 }, { x: 976, y: 452 }, { x: 598, y: 452 }],
+            [{ x: 382, y: 344 }, { x: 544, y: 344 }, { x: 544, y: 398 }, { x: 382, y: 398 }],
+            [{ x: 382, y: 452 }, { x: 490, y: 452 }, { x: 490, y: 506 }, { x: 382, y: 506 }]
         ]
     },
     {
-        start: { r: 7, c: 9 },
-        vent: { r: 4, c: 8 },
+        awal: { x: 652, y: 398 },
+        ventilasi: { x: 598, y: 236, w: ukuran, h: ukuran },
         kipas: [
-            { r: 4, c: 9, arahx: 1, arahy: 0, lubangr: 4, lubangc: 16, tombolr: 5, tombolc: 13 },
-            { r: 4, c: 7, arahx: -1, arahy: 0, lubangr: 4, lubangc: 0, tombolr: 6, tombolc: 3 },
-            { r: 5, c: 7, arahx: 0, arahy: 1, lubangr: 9, lubangc: 7, tombolr: 1, tombolc: 10 }
+            { x: 652, y: 236, arahx: 1, arahy: 0, lubangx: 1030, lubangy: 236, tombolx: 868, tomboly: 290 },
+            { x: 544, y: 236, arahx: -1, arahy: 0, lubangx: 166, lubangy: 236, tombolx: 328, tomboly: 344 },
+            { x: 544, y: 290, arahx: 0, arahy: 1, lubangx: 544, lubangy: 506, tombolx: 706, tomboly: 74 }
         ],
-        grid: [
-            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,1],
-            [1,0,1,0,1,1,0,1,0,1,0,1,1,1,1,0,1],
-            [1,0,1,0,1,1,0,1,0,1,0,1,1,1,1,0,1],
-            [4,0,0,0,0,0,0,2,3,2,0,0,0,0,0,0,4],
-            [1,0,1,1,1,1,1,2,1,0,0,0,0,0,1,0,1],
-            [1,0,1,0,0,0,0,0,1,0,1,1,1,0,1,0,1],
-            [1,0,1,0,1,1,1,0,1,0,0,0,0,0,1,0,1],
-            [1,0,0,0,1,1,1,0,0,0,0,1,1,0,0,0,1],
-            [1,1,1,1,1,1,1,4,1,1,1,1,1,1,1,1,1]
+        dinding: [
+            [{ x: 0, y: 0 }, { x: 220, y: 0 }, { x: 220, y: 580 }, { x: 0, y: 580 }],
+            [{ x: 1030, y: 0 }, { x: 1250, y: 0 }, { x: 1250, y: 580 }, { x: 1030, y: 580 }],
+            [{ x: 220, y: 0 }, { x: 1030, y: 0 }, { x: 1030, y: 74 }, { x: 220, y: 74 }],
+            [{ x: 220, y: 506 }, { x: 1030, y: 506 }, { x: 1030, y: 580 }, { x: 220, y: 580 }],
+            [{ x: 382, y: 74 }, { x: 490, y: 74 }, { x: 490, y: 236 }, { x: 382, y: 236 }],
+            [{ x: 652, y: 74 }, { x: 706, y: 74 }, { x: 706, y: 236 }, { x: 652, y: 236 }],
+            [{ x: 274, y: 128 }, { x: 328, y: 128 }, { x: 328, y: 236 }, { x: 274, y: 236 }],
+            [{ x: 544, y: 128 }, { x: 598, y: 128 }, { x: 598, y: 236 }, { x: 544, y: 236 }],
+            [{ x: 760, y: 128 }, { x: 976, y: 128 }, { x: 976, y: 236 }, { x: 760, y: 236 }],
+            [{ x: 274, y: 290 }, { x: 544, y: 290 }, { x: 544, y: 344 }, { x: 274, y: 344 }],
+            [{ x: 598, y: 290 }, { x: 652, y: 290 }, { x: 652, y: 452 }, { x: 598, y: 452 }],
+            [{ x: 922, y: 290 }, { x: 976, y: 290 }, { x: 976, y: 452 }, { x: 922, y: 452 }],
+            [{ x: 274, y: 344 }, { x: 328, y: 344 }, { x: 328, y: 452 }, { x: 274, y: 452 }],
+            [{ x: 706, y: 344 }, { x: 868, y: 344 }, { x: 868, y: 398 }, { x: 706, y: 398 }],
+            [{ x: 382, y: 398 }, { x: 544, y: 398 }, { x: 544, y: 506 }, { x: 382, y: 506 }],
+            [{ x: 760, y: 452 }, { x: 868, y: 452 }, { x: 868, y: 506 }, { x: 760, y: 506 }]
         ]
     },
     {
-        start: { r: 7, c: 7 },
-        vent: { r: 4, c: 8 },
+        awal: { x: 544, y: 398 },
+        ventilasi: { x: 598, y: 236, w: ukuran, h: ukuran },
         kipas: [
-            { r: 4, c: 7, arahx: -1, arahy: 0, lubangr: 4, lubangc: 0, tombolr: 5, tombolc: 3 },
-            { r: 4, c: 9, arahx: 1, arahy: 0, lubangr: 4, lubangc: 16, tombolr: 6, tombolc: 12 },
-            { r: 5, c: 9, arahx: 0, arahy: 1, lubangr: 9, lubangc: 9, tombolr: 4, tombolc: 1 },
-            { r: 3, c: 9, arahx: 0, arahy: -1, lubangr: 0, lubangc: 9, tombolr: 2, tombolc: 12 }
+            { x: 544, y: 236, arahx: -1, arahy: 0, lubangx: 166, lubangy: 236, tombolx: 328, tomboly: 290 },
+            { x: 652, y: 236, arahx: 1, arahy: 0, lubangx: 1030, lubangy: 236, tombolx: 814, tomboly: 344 },
+            { x: 652, y: 290, arahx: 0, arahy: 1, lubangx: 652, lubangy: 506, tombolx: 220, tomboly: 236 },
+            { x: 652, y: 182, arahx: 0, arahy: -1, lubangx: 652, lubangy: 20, tombolx: 814, tomboly: 128 }
         ],
-        grid: [
-            [1,1,1,1,1,1,1,1,1,4,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1],
-            [1,0,1,1,1,1,0,1,0,1,0,1,0,0,1,0,1],
-            [1,0,1,1,1,1,0,1,0,2,0,1,1,0,1,0,1],
-            [4,0,0,0,0,0,0,2,3,2,0,0,0,0,0,0,4],
-            [1,0,1,0,0,0,0,0,1,2,1,1,1,1,1,0,1],
-            [1,0,1,0,1,1,1,0,1,0,0,0,0,1,1,0,1],
-            [1,0,1,0,0,0,0,0,1,0,1,1,0,1,1,0,1],
-            [1,0,0,0,1,1,0,0,0,0,1,1,0,0,0,0,1],
-            [1,1,1,1,1,1,1,1,1,4,1,1,1,1,1,1,1]
+        dinding: [
+            [{ x: 0, y: 0 }, { x: 220, y: 0 }, { x: 220, y: 580 }, { x: 0, y: 580 }],
+            [{ x: 1030, y: 0 }, { x: 1250, y: 0 }, { x: 1250, y: 580 }, { x: 1030, y: 580 }],
+            [{ x: 220, y: 0 }, { x: 1030, y: 0 }, { x: 1030, y: 74 }, { x: 220, y: 74 }],
+            [{ x: 220, y: 506 }, { x: 1030, y: 506 }, { x: 1030, y: 580 }, { x: 220, y: 580 }],
+            [{ x: 544, y: 74 }, { x: 598, y: 74 }, { x: 598, y: 236 }, { x: 544, y: 236 }],
+            [{ x: 760, y: 74 }, { x: 814, y: 74 }, { x: 814, y: 236 }, { x: 760, y: 236 }],
+            [{ x: 274, y: 128 }, { x: 490, y: 128 }, { x: 490, y: 236 }, { x: 274, y: 236 }],
+            [{ x: 652, y: 128 }, { x: 706, y: 128 }, { x: 706, y: 182 }, { x: 652, y: 182 }],
+            [{ x: 922, y: 128 }, { x: 976, y: 128 }, { x: 976, y: 236 }, { x: 922, y: 236 }],
+            [{ x: 814, y: 182 }, { x: 868, y: 182 }, { x: 868, y: 236 }, { x: 814, y: 236 }],
+            [{ x: 274, y: 290 }, { x: 328, y: 290 }, { x: 328, y: 452 }, { x: 274, y: 452 }],
+            [{ x: 598, y: 290 }, { x: 652, y: 290 }, { x: 652, y: 452 }, { x: 598, y: 452 }],
+            [{ x: 706, y: 290 }, { x: 976, y: 290 }, { x: 976, y: 344 }, { x: 706, y: 344 }],
+            [{ x: 382, y: 344 }, { x: 544, y: 344 }, { x: 544, y: 398 }, { x: 382, y: 398 }],
+            [{ x: 868, y: 344 }, { x: 976, y: 344 }, { x: 976, y: 452 }, { x: 868, y: 452 }],
+            [{ x: 706, y: 398 }, { x: 814, y: 398 }, { x: 814, y: 506 }, { x: 706, y: 506 }],
+            [{ x: 382, y: 452 }, { x: 490, y: 452 }, { x: 490, y: 506 }, { x: 382, y: 506 }]
         ]
     }
 ];
 
-function koorkotak(r, c) {
-    return {
-        x: offset_x + c * ukuran,
-        y: offset_y + r * ukuran
-    };
-}
-
 function mulaigame() {
-    let data = daftar_level[level_sekarang];
-    map_level = data.grid.map(row => row.slice());
+    let data = daftarlevel[level];
     ukuran_sponge = ukuran;
-    let awal = koorkotak(data.start.r, data.start.c);
-    posisi = { x: awal.x, y: awal.y };
+    posisi = { x: data.awal.x, y: data.awal.y };
     sliding = false;
-    jejak = [{ x: awal.x, y: awal.y, w: ukuran, h: ukuran }];
+    jejak = [{ x: data.awal.x, y: data.awal.y, w: ukuran, h: ukuran }];
     jejaksekarang = null;
-
-    let pos_vent = koorkotak(data.vent.r, data.vent.c);
-    objek_ventilasi = {
-        x: pos_vent.x,
-        y: pos_vent.y,
-        r: data.vent.r,
-        c: data.vent.c,
+    ventilasi = {
+        x: data.ventilasi.x,
+        y: data.ventilasi.y,
+        w: data.ventilasi.w,
+        h: data.ventilasi.h,
         terbuka: false
     };
+    dinding = data.dinding;
 
-    kipas_list = data.kipas.map(k => {
-        let pk = koorkotak(k.r, k.c);
-        let pl = koorkotak(k.lubangr, k.lubangc);
-        let pt = koorkotak(k.tombolr, k.tombolc);
-        return {
-            x: pk.x,
-            y: pk.y,
+    datakipas = [];
+    for (let i = 0; i < data.kipas.length; i++) {
+        let k = data.kipas[i];
+        datakipas.push({
+            x: k.x,
+            y: k.y,
             arahx: k.arahx,
             arahy: k.arahy,
-            lubangx: pl.x,
-            lubangy: pl.y,
-            tombolx: pt.x,
-            tomboly: pt.y,
+            lubangx: k.lubangx,
+            lubangy: k.lubangy,
+            tombolx: k.tombolx,
+            tomboly: k.tomboly,
             aktif: true,
             sudut: 0
-        };
-    });
+        });
+    }
 }
 mulaigame();
 
-function bersihkan_kotak(x, y, w, h) {
-    for (let py = Math.max(0, y); py < Math.min(canvas_handler.height, y + h); py++) {
-        for (let px = Math.max(0, x); px < Math.min(canvas_handler.width, x + w); px++) {
-            let idx = 4 * (px + py * canvas_handler.width);
-            image_data.data[idx] = 0;
-            image_data.data[idx + 1] = 0;
-            image_data.data[idx + 2] = 0;
-            image_data.data[idx + 3] = 0;
-        }
-    }
-}
-
-function isi_kotak(x, y, w, h, warna) {
-    let ex = Math.min(canvas_handler.width, x + w);
-    let ey = Math.min(canvas_handler.height, y + h);
-    for (let py = Math.max(0, y); py < ey; py++) {
-        for (let px = Math.max(0, x); px < ex; px++) {
-            let idx = 4 * (px + py * canvas_handler.width);
-            image_data.data[idx] = warna.r;
-            image_data.data[idx + 1] = warna.g;
-            image_data.data[idx + 2] = warna.b;
-            image_data.data[idx + 3] = 255;
-        }
-    }
-}
-
-function gambar_satu_dinding(x, y, w, h) {
-    let warnadinding = { r: 95, g: 105, b: 115 };
+function gambardindingbatubata() {
+    let warnabata = { r: 95, g: 105, b: 115 };
     let warnagaris = { r: 50, g: 55, b: 62 };
-    isi_kotak(x, y, w, h, warnadinding);
 
-    let poly = [
-        { x: x, y: y },
-        { x: x + w - 1, y: y },
-        { x: x + w - 1, y: y + h - 1 },
-        { x: x, y: y + h - 1 }
-    ];
-    lib.polygon(poly, warnagaris.r, warnagaris.g, warnagaris.b);
+    for (let i = 0; i < dinding.length; i++) {
+        let poly = dinding[i];
+        let x = poly[0].x;
+        let y = poly[0].y;
+        let w = poly[1].x - poly[0].x;
+        let h = poly[3].y - poly[0].y;
 
-    let tinggibata = 18;
-    let lebarbata = 27;
-    for (let ry = y + tinggibata; ry < y + h - 2; ry += tinggibata) {
-        lib.dda_line(x + 1, ry, x + w - 2, ry, warnagaris);
-    }
-
-    let baris = 0;
-    for (let ry = y; ry < y + h; ry += tinggibata) {
-        let bawah = Math.min(ry + tinggibata, y + h - 1);
-        let geser = (baris % 2 == 1) ? Math.round(lebarbata / 2) : 0;
-        for (let vx = x + geser; vx < x + w - 2; vx += lebarbata) {
-            if (vx > x + 2) {
-                lib.dda_line(vx, ry + 1, vx, bawah, warnagaris);
+        for (let py = y; py < y + h; py++) {
+            for (let px = x; px < x + w; px++) {
+                if (px >= 0 && px < canvas_handler.width && py >= 0 && py < canvas_handler.height) {
+                    let idx = 4 * (px + py * canvas_handler.width);
+                    image_data.data[idx] = warnabata.r;
+                    image_data.data[idx + 1] = warnabata.g;
+                    image_data.data[idx + 2] = warnabata.b;
+                    image_data.data[idx + 3] = 255;
+                }
             }
         }
-        baris++;
+        lib.polygon(poly, warnagaris.r, warnagaris.g, warnagaris.b);
+        let tinggibata = 18;
+        let lebarbata = 27;
+
+        for (let ry = y + tinggibata; ry < y + h - 2; ry += tinggibata) {
+            lib.dda_line(x + 1, ry, x + w - 1, ry, warnagaris);
+        }
+
+        let baris = 0;
+        for (let ry = y; ry < y + h; ry += tinggibata) {
+            let bawah = ry + tinggibata;
+            if (bawah > y + h - 1) {
+                bawah = y + h - 1;
+            }
+
+            let geser = 0;
+            if (baris % 2 == 1) {
+                geser = Math.round(lebarbata / 2);
+            }
+
+            for (let vx = x + geser; vx < x + w - 2; vx += lebarbata) {
+                if (vx > x + 2) {
+                    lib.dda_line(vx, ry + 1, vx, bawah, warnagaris);
+                }
+            }
+            baris++;
+        }
     }
 }
 
-function gambardinding() {
-    let kanan_x = offset_x + jml_kolom * ukuran;
-    let bawah_y = offset_y + jml_baris * ukuran;
-
-    gambar_satu_dinding(0, 0, offset_x, canvas_handler.height);
-    gambar_satu_dinding(kanan_x, 0, canvas_handler.width - kanan_x, canvas_handler.height);
-    gambar_satu_dinding(offset_x, 0, jml_kolom * ukuran, offset_y);
-    gambar_satu_dinding(offset_x, bawah_y, jml_kolom * ukuran, canvas_handler.height - bawah_y);
-
-    for (let r = 0; r < jml_baris; r++) {
-        for (let c = 0; c < jml_kolom; c++) {
-            if (map_level[r][c] === 1) {
-                let pos = koorkotak(r, c);
-                gambar_satu_dinding(pos.x, pos.y, ukuran, ukuran);
-            }
+function apakah_dinding(x, y) {
+    for (let i = 0; i < dinding.length; i++) {
+        let poly = dinding[i];
+        let x1 = poly[0].x;
+        let y1 = poly[0].y;
+        let width = poly[1].x - poly[0].x;
+        let height = poly[3].y - poly[0].y;
+        if (x >= x1 && x < x1 + width && y >= y1 && y < y1 + height) {
+            return true;
         }
     }
+    return false;
 }
 
-function gambarjejak() {
-    let warnajejak = { r: 130, g: 165, b: 195 };
+function apakah_kipas(x, y) {
+    if (x >= ventilasi.x && x < ventilasi.x + ventilasi.w &&
+        y >= ventilasi.y && y < ventilasi.y + ventilasi.h) {
+        return true;
+    }
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
+        if (x >= v.x && x < v.x + ukuran && y >= v.y && y < v.y + ukuran) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function apakah_cat(x, y) {
     let semua = [];
     for (let i = 0; i < jejak.length; i++) {
         semua.push(jejak[i]);
@@ -222,17 +256,39 @@ function gambarjejak() {
     if (jejaksekarang) {
         semua.push(jejaksekarang);
     }
-
     for (let i = 0; i < semua.length; i++) {
         let j = semua[i];
-        isi_kotak(j.x, j.y, j.w, j.h, warnajejak);
+        if (x >= j.x && x < j.x + j.w && y >= j.y && y < j.y + j.h) {
+            return true;
+        }
+    }
+    return false;
+}
+
+function cek_win() {
+    let ada_yang_belum_dicat = false;
+    for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 15; j++) {
+            let x_tengah_kotak = 220 + (j * 54) + 27;
+            let y_tengah_kotak = 74 + (i * 54) + 27;
+
+            if (apakah_dinding(x_tengah_kotak, y_tengah_kotak) == false &&
+                apakah_kipas(x_tengah_kotak, y_tengah_kotak) == false &&
+                apakah_cat(x_tengah_kotak, y_tengah_kotak) == false) {
+                ada_yang_belum_dicat = true;
+            }
+        }
+    }
+
+    if (ada_yang_belum_dicat == false) {
+        ventilasi.terbuka = true;
     }
 }
 
 function gambarangin() {
     let warnaangin = { r: 80, g: 190, b: 240 };
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
         if (!v.aktif) continue;
 
         if (v.arahx > 0) {
@@ -276,162 +332,205 @@ function gambarangin() {
 }
 
 function gambarlubang() {
-    let warnaborder = { r: 35, g: 40, b: 45 };
-    let warnatepi = { r: 75, g: 80, b: 88 };
-    let warnadalam = { r: 18, g: 20, b: 24 };
+    let warnaluar = { r: 35, g: 40, b: 45 };
+    let warnabg = { r: 75, g: 80, b: 88 };
+    let warnadlm = { r: 18, g: 20, b: 24 };
 
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
-        let x = v.lubangx;
-        let y = v.lubangy;
-        let cx = x + Math.floor(ukuran / 2);
-        let cy = y + Math.floor(ukuran / 2);
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
+        let x = Math.round(v.lubangx);
+        let y = Math.round(v.lubangy);
+        let tengahx = x + Math.floor(ukuran / 2);
+        let tengahy = y + Math.floor(ukuran / 2);
 
-        bersihkan_kotak(x, y, ukuran, ukuran);
+        for (let py = y; py < y + ukuran; py++) {
+            for (let px = x; px < x + ukuran; px++) {
+                let idx = 4 * (px + py * canvas_handler.width);
+                image_data.data[idx] = 0;
+                image_data.data[idx + 1] = 0;
+                image_data.data[idx + 2] = 0;
+                image_data.data[idx + 3] = 0;
+            }
+        }
 
-        let kotak = [
+        let kotakluar = [
             { x: x, y: y },
             { x: x + ukuran - 1, y: y },
             { x: x + ukuran - 1, y: y + ukuran - 1 },
             { x: x, y: y + ukuran - 1 }
         ];
-        lib.polygon(kotak, warnaborder.r, warnaborder.g, warnaborder.b);
-        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnatepi);
+        lib.polygon(kotakluar, warnaluar.r, warnaluar.g, warnaluar.b);
+        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnabg);
 
-        lib.lingkaran_polar(cx, cy, 20, warnaborder);
-        lib.floodFillStack(cx, cy, warnatepi, warnadalam);
+        lib.lingkaran_polar(tengahx, tengahy, 20, warnaluar);
+        lib.floodFillStack(tengahx, tengahy, warnabg, warnadlm);
     }
 }
 
 function gambartombol() {
-    let warnaborder = { r: 50, g: 55, b: 60 };
-    let warnaalas = { r: 195, g: 200, b: 205 };
+    let warnaluar = { r: 50, g: 55, b: 60 };
+    let warnabg = { r: 195, g: 200, b: 205 };
     let warnaaktif = { r: 220, g: 55, b: 55 };
     let warnanonaktif = { r: 55, g: 190, b: 80 };
 
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
-        let x = v.tombolx;
-        let y = v.tomboly;
-        let cx = x + Math.floor(ukuran / 2);
-        let cy = y + Math.floor(ukuran / 2);
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
+        let x = Math.round(v.tombolx);
+        let y = Math.round(v.tomboly);
+        let tengahx = x + Math.floor(ukuran / 2);
+        let tengahy = y + Math.floor(ukuran / 2);
 
-        bersihkan_kotak(x, y, ukuran, ukuran);
+        for (let py = y; py < y + ukuran; py++) {
+            for (let px = x; px < x + ukuran; px++) {
+                let idx = 4 * (px + py * canvas_handler.width);
+                image_data.data[idx] = 0;
+                image_data.data[idx + 1] = 0;
+                image_data.data[idx + 2] = 0;
+                image_data.data[idx + 3] = 0;
+            }
+        }
 
-        let kotak = [
+        let kotakluar = [
             { x: x, y: y },
             { x: x + ukuran - 1, y: y },
             { x: x + ukuran - 1, y: y + ukuran - 1 },
             { x: x, y: y + ukuran - 1 }
         ];
-        lib.polygon(kotak, warnaborder.r, warnaborder.g, warnaborder.b);
-        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnaalas);
+        lib.polygon(kotakluar, warnaluar.r, warnaluar.g, warnaluar.b);
+        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnabg);
 
         let warnatombol = v.aktif ? warnaaktif : warnanonaktif;
-        lib.lingkaran_polar(cx, cy, 15, warnaborder);
-        lib.floodFillStack(cx, cy, warnaalas, warnatombol);
+        lib.lingkaran_polar(tengahx, tengahy, 15, warnaluar);
+        lib.floodFillStack(tengahx, tengahy, warnabg, warnatombol);
     }
 }
 
-function gambarobjekventilasi() {
-    let x = objek_ventilasi.x;
-    let y = objek_ventilasi.y;
-    let cx = x + Math.floor(ukuran / 2);
-    let cy = y + Math.floor(ukuran / 2);
-    let outline = { r: 45, g: 52, b: 60 };
-    let frame = objek_ventilasi.terbuka ? { r: 70, g: 195, b: 105 } : { r: 150, g: 158, b: 168 };
-    let dalam = objek_ventilasi.terbuka ? { r: 15, g: 22, b: 28 } : { r: 55, g: 62, b: 70 };
+function gambarventilasi() {
+    let x = Math.round(ventilasi.x);
+    let y = Math.round(ventilasi.y);
+    let w = Math.round(ventilasi.w);
+    let h = Math.round(ventilasi.h);
+    let tengahx = x + Math.floor(w / 2);
+    let tengahy = y + Math.floor(h / 2);
+    let warnaluar = { r: 45, g: 52, b: 60 };
+    let warnabg = ventilasi.terbuka ? { r: 70, g: 195, b: 105 } : { r: 150, g: 158, b: 168 };
+    let warnadlm = ventilasi.terbuka ? { r: 15, g: 22, b: 28 } : { r: 55, g: 62, b: 70 };
 
-    bersihkan_kotak(x, y, ukuran, ukuran);
+    for (let py = y; py < y + h; py++) {
+        for (let px = x; px < x + w; px++) {
+            let idx = 4 * (px + py * canvas_handler.width);
+            image_data.data[idx] = 0;
+            image_data.data[idx + 1] = 0;
+            image_data.data[idx + 2] = 0;
+            image_data.data[idx + 3] = 0;
+        }
+    }
 
-    lib.polygon([
+    let kotakluar = [
         { x: x, y: y },
-        { x: x + ukuran - 1, y: y },
-        { x: x + ukuran - 1, y: y + ukuran - 1 },
-        { x: x, y: y + ukuran - 1 }
-    ], outline.r, outline.g, outline.b);
-    lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, frame);
+        { x: x + w - 1, y: y },
+        { x: x + w - 1, y: y + h - 1 },
+        { x: x, y: y + h - 1 }
+    ];
+    lib.polygon(kotakluar, warnaluar.r, warnaluar.g, warnaluar.b);
+    lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnabg);
+    let jarak = 6;
 
-    let inset = 6;
-    lib.polygon([
-        { x: x + inset, y: y + inset },
-        { x: x + ukuran - 1 - inset, y: y + inset },
-        { x: x + ukuran - 1 - inset, y: y + ukuran - 1 - inset },
-        { x: x + inset, y: y + ukuran - 1 - inset }
-    ], outline.r, outline.g, outline.b);
-    lib.floodFillStack(cx, cy, frame, dalam);
+    let kotakdalam = [
+        { x: x + jarak, y: y + jarak },
+        { x: x + w - 1 - jarak, y: y + jarak },
+        { x: x + w - 1 - jarak, y: y + h - 1 - jarak },
+        { x: x + jarak, y: y + h - 1 - jarak }
+    ];
+    lib.polygon(kotakdalam, warnaluar.r, warnaluar.g, warnaluar.b);
+    lib.floodFillStack(tengahx, tengahy, warnabg, warnadlm);
 
-    if (!objek_ventilasi.terbuka) {
+    if (!ventilasi.terbuka) {
         let warnajeruji = { r: 185, g: 192, b: 200 };
-        for (let gy = y + inset + 7; gy <= y + ukuran - inset - 7; gy += 7) {
-            lib.dda_line(x + inset + 3, gy, x + ukuran - inset - 4, gy, warnajeruji);
-            lib.dda_line(x + inset + 3, gy + 1, x + ukuran - inset - 4, gy + 1, outline);
+        for (let gy = y + jarak + 7; gy <= y + h - jarak - 7; gy += 7) {
+            lib.dda_line(x + jarak + 3, gy, x + w - jarak - 4, gy, warnajeruji);
+            lib.dda_line(x + jarak + 3, gy + 1, x + w - jarak - 4, gy + 1, warnaluar);
         }
     } else {
-        let inset2 = 14;
-        lib.polygon([
-            { x: x + inset2, y: y + inset2 },
-            { x: x + ukuran - 1 - inset2, y: y + inset2 },
-            { x: x + ukuran - 1 - inset2, y: y + ukuran - 1 - inset2 },
-            { x: x + inset2, y: y + ukuran - 1 - inset2 }
-        ], 40, 120, 70);
+        let jarak2 = 14;
+        let kotaklubang = [
+            { x: x + jarak2, y: y + jarak2 },
+            { x: x + w - 1 - jarak2, y: y + jarak2 },
+            { x: x + w - 1 - jarak2, y: y + h - 1 - jarak2 },
+            { x: x + jarak2, y: y + h - 1 - jarak2 }
+        ];
+        lib.polygon(kotaklubang, 40, 120, 70);
     }
 }
 
 function gambarkipas() {
-    let outline = { r: 85, g: 92, b: 100 };
-    let frameColor = { r: 178, g: 184, b: 190 };
-    let panelColor = { r: 62, g: 68, b: 76 };
+    let warnaluar = { r: 85, g: 92, b: 100 };
+    let warnabg = { r: 178, g: 184, b: 190 };
+    let warnadlm = { r: 62, g: 68, b: 76 };
 
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
-        let x = v.x;
-        let y = v.y;
-        let cx = x + Math.floor(ukuran / 2);
-        let cy = y + Math.floor(ukuran / 2);
-        let bladeColor = v.aktif ? { r: 205, g: 210, b: 215 } : { r: 110, g: 115, b: 120 };
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
+        let x = Math.round(v.x);
+        let y = Math.round(v.y);
+        let tengahx = x + Math.floor(ukuran / 2);
+        let tengahy = y + Math.floor(ukuran / 2);
+        let warnabilah = v.aktif ? { r: 205, g: 210, b: 215 } : { r: 110, g: 115, b: 120 };
 
-        bersihkan_kotak(x, y, ukuran, ukuran);
+        for (let py = y; py < y + ukuran; py++) {
+            for (let px = x; px < x + ukuran; px++) {
+                let idx = 4 * (px + py * canvas_handler.width);
+                image_data.data[idx] = 0;
+                image_data.data[idx + 1] = 0;
+                image_data.data[idx + 2] = 0;
+                image_data.data[idx + 3] = 0;
+            }
+        }
 
-        lib.polygon([
+        let kotakluar = [
             { x: x, y: y },
             { x: x + ukuran - 1, y: y },
             { x: x + ukuran - 1, y: y + ukuran - 1 },
             { x: x, y: y + ukuran - 1 }
-        ], outline.r, outline.g, outline.b);
-        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, frameColor);
+        ];
+        lib.polygon(kotakluar, warnaluar.r, warnaluar.g, warnaluar.b);
+        lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnabg);
+        let jarak = 5;
 
-        let inset = 5;
-        lib.polygon([
-            { x: x + inset, y: y + inset },
-            { x: x + ukuran - 1 - inset, y: y + inset },
-            { x: x + ukuran - 1 - inset, y: y + ukuran - 1 - inset },
-            { x: x + inset, y: y + ukuran - 1 - inset }
-        ], outline.r, outline.g, outline.b);
-        lib.floodFillStack(cx, cy, frameColor, panelColor);
+        let kotakdalam = [
+            { x: x + jarak, y: y + jarak },
+            { x: x + ukuran - 1 - jarak, y: y + jarak },
+            { x: x + ukuran - 1 - jarak, y: y + ukuran - 1 - jarak },
+            { x: x + jarak, y: y + ukuran - 1 - jarak }
+        ];
+        lib.polygon(kotakdalam, warnaluar.r, warnaluar.g, warnaluar.b);
+        lib.floodFillStack(tengahx, tengahy, warnabg, warnadlm);
 
-        lib.lingkaran_polar(cx, cy, 19, frameColor);
+        lib.lingkaran_polar(tengahx, tengahy, 19, warnabg);
 
         let bilah = [
-            { x: cx + 4, y: cy - 2 },
-            { x: cx + 16, y: cy - 5 },
-            { x: cx + 16, y: cy + 5 },
-            { x: cx + 4, y: cy + 2 }
+            { x: tengahx + 4, y: tengahy - 2 },
+            { x: tengahx + 16, y: tengahy - 5 },
+            { x: tengahx + 16, y: tengahy + 5 },
+            { x: tengahx + 4, y: tengahy + 2 }
         ];
         for (let k = 0; k < 4; k++) {
             let sudut = v.sudut + k * Math.PI / 2;
-            let mat_rotasi = mx.create_fixedp_rotation(cx, cy, sudut);
-            let pts = mx.transform_points(bilah, mat_rotasi)
-                .map(p => ({ x: Math.round(p.x), y: Math.round(p.y) }));
-            lib.polygon(pts, outline.r, outline.g, outline.b);
+            let rotasi = mx.create_fixedp_rotation(tengahx, tengahy, sudut);
+            let pts = mx.transform_points(bilah, rotasi);
+            let polibilah = [];
+            for (let m = 0; m < pts.length; m++) {
+                polibilah.push({ x: Math.round(pts[m].x), y: Math.round(pts[m].y) });
+            }
+            lib.polygon(polibilah, warnaluar.r, warnaluar.g, warnaluar.b);
 
-            let seed = mx.transform_point({ x: cx + 10, y: cy }, mat_rotasi);
-            lib.floodFillStack(Math.round(seed.x), Math.round(seed.y), panelColor, bladeColor);
+            let titikisi = mx.transform_point({ x: tengahx + 10, y: tengahy }, rotasi);
+            lib.floodFillStack(Math.round(titikisi.x), Math.round(titikisi.y), warnadlm, warnabilah);
         }
     }
 }
 
-function apakah_cat(x, y) {
+function gambarjejak() {
+    let warnajejak = { r: 130, g: 165, b: 195 };
     let semua = [];
     for (let i = 0; i < jejak.length; i++) {
         semua.push(jejak[i]);
@@ -439,53 +538,53 @@ function apakah_cat(x, y) {
     if (jejaksekarang) {
         semua.push(jejaksekarang);
     }
+
     for (let i = 0; i < semua.length; i++) {
         let j = semua[i];
-        if (x >= j.x && x < j.x + j.w && y >= j.y && y < j.y + j.h) {
-            return true;
-        }
-    }
-    return false;
-}
-
-function cek_semua_terwarnai() {
-    for (let r = 0; r < jml_baris; r++) {
-        for (let c = 0; c < jml_kolom; c++) {
-            if (map_level[r][c] === 0) {
-                let pos = koorkotak(r, c);
-                let tx = pos.x + Math.floor(ukuran / 2);
-                let ty = pos.y + Math.floor(ukuran / 2);
-                if (!apakah_cat(tx, ty)) {
-                    return false;
-                }
+        let ex = Math.min(canvas_handler.width, j.x + j.w);
+        let ey = Math.min(canvas_handler.height, j.y + j.h);
+        for (let py = Math.max(0, j.y); py < ey; py++) {
+            for (let px = Math.max(0, j.x); px < ex; px++) {
+                let idx = 4 * (px + py * canvas_handler.width);
+                image_data.data[idx] = warnajejak.r;
+                image_data.data[idx + 1] = warnajejak.g;
+                image_data.data[idx + 2] = warnajejak.b;
+                image_data.data[idx + 3] = 255;
             }
         }
     }
-    return true;
 }
 
 function gambar() {
     image_data.data.fill(0);
     gambarjejak();
-    gambardinding();
+    gambardindingbatubata();
     gambarangin();
     gambarlubang();
     gambartombol();
-    gambarobjekventilasi();
+    gambarventilasi();
     gambarkipas();
 
-    bersihkan_kotak(posisi.x, posisi.y, ukuran_sponge, ukuran_sponge);
+    for (let py = posisi.y; py < posisi.y + ukuran_sponge; py++) {
+        for (let px = posisi.x; px < posisi.x + ukuran_sponge; px++) {
+            let idx = 4 * (px + py * canvas_handler.width);
+            image_data.data[idx] = 0;
+            image_data.data[idx + 1] = 0;
+            image_data.data[idx + 2] = 0;
+            image_data.data[idx + 3] = 0;
+        }
+    }
     lib.sponge2(posisi.x, posisi.y, ukuran_sponge, inner);
     context.putImageData(image_data, 0, 0);
 
     context.fillStyle = "white";
     context.font = "bold 20px Arial";
     context.textAlign = "left";
-    context.fillText("Level: " + (level_sekarang + 1) + " / " + daftar_level.length, 25, 45);
+    context.fillText("Level: " + (level + 1) + " / " + daftarlevel.length, 25, 45);
     context.font = "bold 16px Arial";
-    context.fillStyle = objek_ventilasi.terbuka ? "#69f0ae" : "#ff8a80";
+    context.fillStyle = ventilasi.terbuka ? "#69f0ae" : "#ff8a80";
     context.fillText(
-        objek_ventilasi.terbuka ? "Ventilasi: TERBUKA" : "Ventilasi: TERKUNCI",
+        ventilasi.terbuka ? "Ventilasi: TERBUKA" : "Ventilasi: TERKUNCI",
         25,
         75
     );
@@ -493,21 +592,21 @@ function gambar() {
 
 function animasikipas() {
     let ada_aktif = false;
-    for (let i = 0; i < kipas_list.length; i++) {
-        if (kipas_list[i].aktif) {
-            kipas_list[i].sudut += 0.02;
+    for (let i = 0; i < datakipas.length; i++) {
+        if (datakipas[i].aktif) {
+            datakipas[i].sudut += 0.02;
             ada_aktif = true;
         }
     }
-    if (!sliding && ada_aktif) {
+    if (sliding == false && ada_aktif) {
         gambar();
     }
     requestAnimationFrame(animasikipas);
 }
 
 function cektombol() {
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
         let kena = posisi.x < v.tombolx + ukuran && posisi.x + ukuran > v.tombolx &&
                    posisi.y < v.tomboly + ukuran && posisi.y + ukuran > v.tomboly;
         if (kena) {
@@ -517,8 +616,8 @@ function cektombol() {
 }
 
 function cekkipas() {
-    for (let i = 0; i < kipas_list.length; i++) {
-        let v = kipas_list[i];
+    for (let i = 0; i < datakipas.length; i++) {
+        let v = datakipas[i];
         if (!v.aktif) continue;
 
         if (v.arahx > 0) {
@@ -547,7 +646,7 @@ function cekkipas() {
 }
 
 function jatuhkelubang() {
-    function animasi_jatuh() {
+    function animasijatuh() {
         ukuran_sponge -= 4;
         let translasi = mx.create_translasi(2, 2);
         let posisibaru = mx.transform_point(posisi, translasi);
@@ -558,23 +657,23 @@ function jatuhkelubang() {
             gambar();
         } else {
             gambar();
-            requestAnimationFrame(animasi_jatuh);
+            requestAnimationFrame(animasijatuh);
         }
     }
-    requestAnimationFrame(animasi_jatuh);
+    requestAnimationFrame(animasijatuh);
 }
 
 function masukventilasi() {
     sliding = true;
-    function animasi_masuk() {
+    function animasimasuk() {
         ukuran_sponge -= 4;
         let translasi = mx.create_translasi(2, 2);
         let posisibaru = mx.transform_point(posisi, translasi);
         posisi = { x: Math.round(posisibaru.x), y: Math.round(posisibaru.y) };
 
         if (ukuran_sponge <= 20) {
-            if (level_sekarang < daftar_level.length - 1) {
-                level_sekarang++;
+            if (level < daftarlevel.length - 1) {
+                level++;
                 mulaigame();
                 gambar();
             } else {
@@ -585,27 +684,27 @@ function masukventilasi() {
                 setTimeout(() => {
                     alert("Yeay! Semua level ventilasi berhasil diselesaikan!");
                     window.location.href = "../Main/index.html";
-                }, 100);
+                }, 150);
             }
         } else {
             gambar();
-            requestAnimationFrame(animasi_masuk);
+            requestAnimationFrame(animasimasuk);
         }
     }
-    requestAnimationFrame(animasi_masuk);
+    requestAnimationFrame(animasimasuk);
 }
 
 function dorongangin(v) {
     sliding = true;
-    let kecepatan_angin = 12;
+    let kecepatan = 12;
 
-    function gerak_angin() {
+    function gerakangin() {
         let dx = v.lubangx - posisi.x;
         let dy = v.lubangy - posisi.y;
         let arahx = dx == 0 ? 0 : (dx > 0 ? 1 : -1);
         let arahy = dy == 0 ? 0 : (dy > 0 ? 1 : -1);
-        let langkahx = arahx * Math.min(kecepatan_angin, Math.abs(dx));
-        let langkahy = arahy * Math.min(kecepatan_angin, Math.abs(dy));
+        let langkahx = arahx * Math.min(kecepatan, Math.abs(dx));
+        let langkahy = arahy * Math.min(kecepatan, Math.abs(dy));
 
         let translasi = mx.create_translasi(langkahx, langkahy);
         let posisibaru = mx.transform_point(posisi, translasi);
@@ -615,10 +714,10 @@ function dorongangin(v) {
         if (posisi.x == v.lubangx && posisi.y == v.lubangy) {
             jatuhkelubang();
         } else {
-            requestAnimationFrame(gerak_angin);
+            requestAnimationFrame(gerakangin);
         }
     }
-    requestAnimationFrame(gerak_angin);
+    requestAnimationFrame(gerakangin);
 }
 
 function slide(arahx, arahy) {
@@ -626,46 +725,91 @@ function slide(arahx, arahy) {
         let targetx = posisi.x;
         let targety = posisi.y;
         if (arahx > 0) {
-            targetx = offset_x + (jml_kolom - 1) * ukuran;
+            targetx = canvas_handler.width - ukuran;
         }
         if (arahx < 0) {
-            targetx = offset_x;
+            targetx = 0;
         }
         if (arahy > 0) {
-            targety = offset_y + (jml_baris - 1) * ukuran;
+            targety = canvas_handler.height - ukuran;
         }
         if (arahy < 0) {
-            targety = offset_y;
+            targety = 0;
         }
 
-        for (let r = 0; r < jml_baris; r++) {
-            for (let c = 0; c < jml_kolom; c++) {
-                let kode = map_level[r][c];
-                let penghalang = (kode === 1 || kode === 2 || kode === 4 || (kode === 3 && !objek_ventilasi.terbuka));
-                if (!penghalang) continue;
+        for (let i = 0; i < dinding.length; i++) {
+            let poly = dinding[i];
+            let dx = poly[0].x;
+            let dy = poly[0].y;
+            let dw = poly[1].x - poly[0].x;
+            let dh = poly[3].y - poly[0].y;
 
-                let pos = koorkotak(r, c);
-                let dx = pos.x;
-                let dy = pos.y;
-                let dw = ukuran;
-                let dh = ukuran;
+            if (arahx > 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x) {
+                    targetx = Math.min(targetx, dx - ukuran);
+                }
+            } else if (arahx < 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x + ukuran) {
+                    targetx = Math.max(targetx, dx + dw);
+                }
+            } else if (arahy > 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y) {
+                    targety = Math.min(targety, dy - ukuran);
+                }
+            } else if (arahy < 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y + ukuran) {
+                    targety = Math.max(targety, dy + dh);
+                }
+            }
+        }
 
-                if (arahx > 0) {
-                    if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x + ukuran) {
-                        targetx = Math.min(targetx, dx - ukuran);
-                    }
-                } else if (arahx < 0) {
-                    if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x) {
-                        targetx = Math.max(targetx, dx + dw);
-                    }
-                } else if (arahy > 0) {
-                    if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y + ukuran) {
-                        targety = Math.min(targety, dy - ukuran);
-                    }
-                } else if (arahy < 0) {
-                    if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y) {
-                        targety = Math.max(targety, dy + dh);
-                    }
+        for (let i = 0; i < datakipas.length; i++) {
+            let v = datakipas[i];
+            let dx = v.x;
+            let dy = v.y;
+            let dw = ukuran;
+            let dh = ukuran;
+
+            if (arahx > 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x) {
+                    targetx = Math.min(targetx, dx - ukuran);
+                }
+            } else if (arahx < 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x + ukuran) {
+                    targetx = Math.max(targetx, dx + dw);
+                }
+            } else if (arahy > 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y) {
+                    targety = Math.min(targety, dy - ukuran);
+                }
+            } else if (arahy < 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y + ukuran) {
+                    targety = Math.max(targety, dy + dh);
+                }
+            }
+        }
+
+        if (ventilasi.terbuka == false) {
+            let dx = ventilasi.x;
+            let dy = ventilasi.y;
+            let dw = ventilasi.w;
+            let dh = ventilasi.h;
+
+            if (arahx > 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x) {
+                    targetx = Math.min(targetx, dx - ukuran);
+                }
+            } else if (arahx < 0) {
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x + ukuran) {
+                    targetx = Math.max(targetx, dx + dw);
+                }
+            } else if (arahy > 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y) {
+                    targety = Math.min(targety, dy - ukuran);
+                }
+            } else if (arahy < 0) {
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y + ukuran) {
+                    targety = Math.max(targety, dy + dh);
                 }
             }
         }
@@ -692,9 +836,7 @@ function slide(arahx, arahy) {
                     posisi = { x: barux, y: baruy };
 
                     cektombol();
-                    if (cek_semua_terwarnai()) {
-                        objek_ventilasi.terbuka = true;
-                    }
+                    cek_win();
 
                     let kenakipas = cekkipas();
                     gambar();
@@ -706,7 +848,7 @@ function slide(arahx, arahy) {
                         return;
                     }
 
-                    if (objek_ventilasi.terbuka && posisi.x == objek_ventilasi.x && posisi.y == objek_ventilasi.y) {
+                    if (ventilasi.terbuka && posisi.x == ventilasi.x && posisi.y == ventilasi.y) {
                         jejak.push(jejaksekarang);
                         jejaksekarang = null;
                         masukventilasi();
@@ -717,10 +859,8 @@ function slide(arahx, arahy) {
                         sliding = false;
                         jejak.push(jejaksekarang);
                         jejaksekarang = null;
-                        if (cek_semua_terwarnai()) {
-                            objek_ventilasi.terbuka = true;
-                            gambar();
-                        }
+                        cek_win();
+                        gambar();
                     } else {
                         requestAnimationFrame(gerak);
                     }
