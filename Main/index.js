@@ -68,12 +68,26 @@ function render_cat(lib){
     if (localStorage.getItem("atap_finish") === "true") {
         let warna = JSON.parse(localStorage.getItem("warna_atap"));
         let titikAtap = [
-            {x:550, y:160},
-            {x:800, y:140},
-            {x:985, y:160}
+            { x: 500, y: 190 }, 
+            { x: 530, y: 160 }, 
+            { x: 600, y: 190 }, 
+            { x: 800, y: 140 }, 
+            { x: 985, y: 140 }, 
+            { x: 985, y: 90 },  
+            { x: 895, y: 93 },  
+            { x: 794, y: 83 },  
+            { x: 705, y: 99 },  
+            { x: 665, y: 163 }, 
+            { x: 750, y: 146 }, 
+            { x: 845, y: 142 }, 
+            { x: 711, y: 199 }, 
+            { x: 815, y: 201 }, 
+            { x: 1055, y: 104 },
+            { x: 1087, y: 159 },
+            { x: 985, y: 182 }  
         ];
 
-        for (let i=0;i<3;i++) {
+        for (let i = 0; i < 17; i++) {
             lib.floodFillStack(titikAtap[i].x, titikAtap[i].y, toflood, warna);
         }
     }
@@ -92,9 +106,20 @@ function render_cat(lib){
 
     if (localStorage.getItem("garasi_finish") === "true") {
         let warna = JSON.parse(localStorage.getItem("warna_garasi"));
-        let titikGarasi = [{x:985, y:320}];
+        let titikGarasi = [
+            { x: 905, y: 300 },
+            { x: 985, y: 238 },
+            { x: 1065, y: 300 },
+            { x: 985, y: 250 }, 
+            { x: 985, y: 270 }, 
+            { x: 985, y: 295 }, 
+            { x: 985, y: 320 }, 
+            { x: 985, y: 345 }, 
+            { x: 985, y: 370 }, 
+            { x: 985, y: 395 } 
+        ];
 
-        for (let i=0;i<1;i++) {
+        for (let i = 0; i < 10; i++) {
             lib.floodFillStack(titikGarasi[i].x, titikGarasi[i].y, toflood, warna);
         }
     }

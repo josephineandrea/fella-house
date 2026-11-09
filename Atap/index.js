@@ -101,8 +101,8 @@ function apakah_dinding(x,y){
 
 function apakah_cat(x,y){
     for(let i=0;i<jejak.length;i++){
-        let jejak =jejak[i];
-        if(x>=jejak.x && x<jejak.x+jejak.w && y>=jejak.y && y<jejak.y+jejak.h){
+        let j = jejak[i];
+        if(x>=j.x && x<j.x+j.w && y>=j.y && y<j.y+j.h){
             return true;
         }
     }
