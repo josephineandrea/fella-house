@@ -440,7 +440,7 @@ function gambarjejak(){
 }
 
 function gambar(){
-    image_data.data.fill(0);
+    lib.clearScreen(context, canvas_handler);
     gambarjejak();
     gambardinding();
     gambarangin();
@@ -451,7 +451,7 @@ function gambar(){
 
     lib.warna_kotak(posisi.x, posisi.y, { r: 0, g: 0, b: 0 }, ukuran, ukuran);
     lib.sponge2(posisi.x, posisi.y, ukuran, inner);
-    context.putImageData(image_data, 0, 0);
+    context.putImageData(lib.image_data, 0, 0);
 }
 
 function animasikipas(){
