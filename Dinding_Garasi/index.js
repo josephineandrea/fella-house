@@ -8,15 +8,13 @@ let lib = new graflib(canvas_handler, image_data);
 let mx = new Matrix();
 
 let inner = { r: 255, g: 233, b: 77 };
-let out = { r: 1, g: 0, b: 0 };
 let ukuran = 54;
-let ukuran_sponge = 54;
-let posisi = { x: 220, y: 398 };
+let posisi = null;
 let sliding = false;
 let selesai = false;
-let jejak = [{ x: 220, y: 398, w: ukuran, h: ukuran }];
-let jejaksekarang = null;
-let kotakgarasi = [];
+let jejak = [];
+let jejak_sekarang = null;
+let kotak_garasi = [];
 
 let dinding = [
     [{ x: 0, y: 0 }, { x: 220, y: 0 }, { x: 220, y: 580 }, { x: 0, y: 580 }],
@@ -38,42 +36,31 @@ let dinding = [
     [{ x: 220, y: 452 }, { x: 274, y: 452 }, { x: 274, y: 506 }, { x: 220, y: 506 }]
 ];
 
-function mulaigame() {
-    ukuran_sponge = ukuran;
+function mulaigame(){
     posisi = { x: 220, y: 398 };
     sliding = false;
     selesai = false;
     jejak = [{ x: 220, y: 398, w: ukuran, h: ukuran }];
-    jejaksekarang = null;
-    kotakgarasi = [
-        { x: 436, y: 150, x1: 436, y1: 74, x2: 436, y2: 452, arahx: 0, arahy: 1, speed: 1.8 },
-        { x: 760, y: 300, x1: 760, y1: 74, x2: 760, y2: 452, arahx: 0, arahy: -1, speed: 2.0 }
+    jejak_sekarang = null;
+    kotak_garasi = [
+        { x: 436, y: 150, y1: 74, y2: 452, arahy: 1, speed: 2 },
+        { x: 760, y: 300, y1: 74, y2: 452, arahy: -1, speed: 2 }
     ];
 }
 mulaigame();
 
-function gambardindingbatubata() {
-    let warnabata = { r: 120, g: 120, b: 120 };
+function gambardinding(){
+    let warnadinding = { r: 120, g: 120, b: 120 };
     let warnagaris = { r: 1, g: 0, b: 0 };
 
-    for (let i = 0; i < dinding.length; i++) {
+    for (let i = 0; i < dinding.length; i++){
         let poly = dinding[i];
         let x = poly[0].x;
         let y = poly[0].y;
         let w = poly[1].x - poly[0].x;
         let h = poly[3].y - poly[0].y;
 
-        for (let py = y; py < y + h; py++) {
-            for (let px = x; px < x + w; px++) {
-                if (px >= 0 && px < canvas_handler.width && py >= 0 && py < canvas_handler.height) {
-                    let idx = 4 * (px + py * canvas_handler.width);
-                    image_data.data[idx] = warnabata.r;
-                    image_data.data[idx + 1] = warnabata.g;
-                    image_data.data[idx + 2] = warnabata.b;
-                    image_data.data[idx + 3] = 255;
-                }
-            }
-        }
+        lib.warna_kotak(x, y, warnadinding, w, h);
         lib.polygon(poly, warnagaris.r, warnagaris.g, warnagaris.b);
     }
 }
@@ -93,12 +80,12 @@ function apakah_dinding(x,y){
 }
 
 function apakah_track(x,y){
-    for(let i=0;i<kotakgarasi.length;i++){
-        let g = kotakgarasi[i]
-        let x1 = g.x1
-        let y1 = g.y1
-        let width = g.x2-g.x1+ukuran
-        let height = g.y2-g.y1+ukuran
+    for(let i=0;i<kotak_garasi.length;i++){
+        let garasi_skrg = kotak_garasi[i]
+        let x1 = garasi_skrg.x
+        let y1 = garasi_skrg.y1
+        let width = ukuran
+        let height = garasi_skrg.y2-garasi_skrg.y1+ukuran
         if(x>=x1 && x<x1+width && y>=y1 && y<y1+height){
             return true;
         }
@@ -108,8 +95,8 @@ function apakah_track(x,y){
 
 function apakah_cat(x,y){
     for(let i=0;i<jejak.length;i++){
-        let j = jejak[i];
-        if(x>=j.x && x<j.x+j.w && y>=j.y && y<j.y+j.h){
+        let jejak_skrg = jejak[i];
+        if(x>=jejak_skrg.x && x<jejak_skrg.x+jejak_skrg.w && y>=jejak_skrg.y && y<jejak_skrg.y+jejak_skrg.h){
             return true;
         }
     }
@@ -141,26 +128,18 @@ function cek_win(){
     }
 }
 
-function gambartrack() {
+function gambartrack(){
     let warnajalur = { r: 232, g: 236, b: 240 };
     let warnaluar = { r: 55, g: 62, b: 70 };
 
-    for (let i = 0; i < kotakgarasi.length; i++) {
-        let g = kotakgarasi[i];
-        let x = g.x1;
-        let y = g.y1;
-        let w = g.x2 - g.x1 + ukuran;
-        let h = g.y2 - g.y1 + ukuran;
+    for (let i = 0; i < kotak_garasi.length; i++){
+        let garasi_skrg = kotak_garasi[i];
+        let x = garasi_skrg.x;
+        let y = garasi_skrg.y1;
+        let w = ukuran;
+        let h = garasi_skrg.y2 - garasi_skrg.y1 + ukuran;
 
-        for (let py = y; py < y + h; py++) {
-            for (let px = x; px < x + w; px++) {
-                let idx = 4 * (px + py * canvas_handler.width);
-                image_data.data[idx] = 0;
-                image_data.data[idx + 1] = 0;
-                image_data.data[idx + 2] = 0;
-                image_data.data[idx + 3] = 0;
-            }
-        }
+        lib.warna_kotak(x, y, { r: 0, g: 0, b: 0 }, w, h);
 
         let kotakluar = [
             { x: x, y: y },
@@ -173,24 +152,16 @@ function gambartrack() {
     }
 }
 
-function gambargarasi() {
+function gambargarasi(){
     let warnaluar = { r: 45, g: 50, b: 58 };
     let warnakotak = { r: 170, g: 130, b: 98 };
 
-    for (let i = 0; i < kotakgarasi.length; i++) {
-        let g = kotakgarasi[i];
-        let x = Math.round(g.x);
-        let y = Math.round(g.y);
+    for (let i = 0; i < kotak_garasi.length; i++){
+        let garasi_skrg = kotak_garasi[i];
+        let x = garasi_skrg.x;
+        let y = garasi_skrg.y;
 
-        for (let py = y; py < y + ukuran; py++) {
-            for (let px = x; px < x + ukuran; px++) {
-                let idx = 4 * (px + py * canvas_handler.width);
-                image_data.data[idx] = 0;
-                image_data.data[idx + 1] = 0;
-                image_data.data[idx + 2] = 0;
-                image_data.data[idx + 3] = 0;
-            }
-        }
+        lib.warna_kotak(x, y, { r: 0, g: 0, b: 0 }, ukuran, ukuran);
 
         let kotakluar = [
             { x: x, y: y },
@@ -201,249 +172,167 @@ function gambargarasi() {
         lib.polygon(kotakluar, warnaluar.r, warnaluar.g, warnaluar.b);
         lib.floodFillStack(x + 2, y + 2, { r: 0, g: 0, b: 0 }, warnakotak);
 
-        for (let gy = y + 13; gy <= y + ukuran - 13; gy += 13) {
+        for (let gy = y + 13; gy <= y + ukuran - 13; gy += 13){
             lib.dda_line(x + 6, gy, x + ukuran - 7, gy, warnaluar);
         }
     }
 }
 
-function gambarjejak() {
+function gambarjejak(){
     let warnajejak = { r: 215, g: 165, b: 125 };
-    let semua = [];
-    for (let i = 0; i < jejak.length; i++) {
-        semua.push(jejak[i]);
+    for (let i = 0; i < jejak.length; i++){
+        let jejak_skrg = jejak[i];
+        lib.warna_kotak(jejak_skrg.x, jejak_skrg.y, warnajejak, jejak_skrg.w, jejak_skrg.h);
     }
-    if (jejaksekarang) {
-        semua.push(jejaksekarang);
-    }
-
-    for (let i = 0; i < semua.length; i++) {
-        let j = semua[i];
-        let ex = Math.min(canvas_handler.width, j.x + j.w);
-        let ey = Math.min(canvas_handler.height, j.y + j.h);
-        for (let py = Math.max(0, j.y); py < ey; py++) {
-            for (let px = Math.max(0, j.x); px < ex; px++) {
-                let idx = 4 * (px + py * canvas_handler.width);
-                image_data.data[idx] = warnajejak.r;
-                image_data.data[idx + 1] = warnajejak.g;
-                image_data.data[idx + 2] = warnajejak.b;
-                image_data.data[idx + 3] = 255;
-            }
-        }
+    if (jejak_sekarang){
+        lib.warna_kotak(jejak_sekarang.x, jejak_sekarang.y, warnajejak, jejak_sekarang.w, jejak_sekarang.h);
     }
 }
 
-function gambar() {
+function gambar(){
     image_data.data.fill(0);
     gambarjejak();
     gambartrack();
-    gambardindingbatubata();
+    gambardinding();
     gambargarasi();
 
-    for (let py = posisi.y; py < posisi.y + ukuran_sponge; py++) {
-        for (let px = posisi.x; px < posisi.x + ukuran_sponge; px++) {
-            let idx = 4 * (px + py * canvas_handler.width);
-            image_data.data[idx] = 0;
-            image_data.data[idx + 1] = 0;
-            image_data.data[idx + 2] = 0;
-            image_data.data[idx + 3] = 0;
-        }
-    }
-    lib.sponge2(posisi.x, posisi.y, ukuran_sponge, inner);
+    lib.warna_kotak(posisi.x, posisi.y, { r: 0, g: 0, b: 0 }, ukuran, ukuran);
+    lib.sponge2(posisi.x, posisi.y, ukuran, inner);
     context.putImageData(image_data, 0, 0);
 }
 
 function ceknabrak(){
     let margin = 6;
-    for(let i=0;i<kotakgarasi.length;i++){
-        let g = kotakgarasi[i];
-        let kena = posisi.x + margin < g.x + ukuran - margin &&
-                   posisi.x + ukuran - margin > g.x + margin &&
-                   posisi.y + margin < g.y + ukuran - margin &&
-                   posisi.y + ukuran - margin > g.y + margin;
+    for(let i=0;i<kotak_garasi.length;i++){
+        let garasi_skrg = kotak_garasi[i];
+        let kena = posisi.x + margin < garasi_skrg.x + ukuran - margin &&
+                   posisi.x + ukuran - margin > garasi_skrg.x + margin &&
+                   posisi.y + margin < garasi_skrg.y + ukuran - margin &&
+                   posisi.y + ukuran - margin > garasi_skrg.y + margin;
         if(kena){
-            return g;
+            return true;
         }
     }
-    return null;
+    return false;
 }
 
-function jatuhgarasi(){
-    function animasijatuh(){
-        ukuran_sponge -= 4;
-        let translasi = mx.create_translasi(2, 2);
-        let posisibaru = mx.transform_point(posisi, translasi);
-        posisi = { x: posisibaru.x, y: posisibaru.y };
-
-        if(ukuran_sponge <= 20){
-            mulaigame();
-            gambar();
-        } else {
-            gambar();
-            requestAnimationFrame(animasijatuh);
-        }
-    }
-    requestAnimationFrame(animasijatuh);
-}
-
-function doronggarasi(g){
-    sliding = true;
-    let tujuanx = g.arahx >= 0 ? g.x2 : g.x1;
-    let tujuany = g.arahy >= 0 ? g.y2 : g.y1;
-    if(g.arahx == 0){
-        tujuanx = g.x1;
-    }
-    if(g.arahy == 0){
-        tujuany = g.y1;
-    }
-    let kecepatan = 10;
-
-    function gerakdorong(){
-        let dx = tujuanx - posisi.x;
-        let dy = tujuany - posisi.y;
-        let ax = dx == 0 ? 0 : (dx > 0 ? 1 : -1);
-        let ay = dy == 0 ? 0 : (dy > 0 ? 1 : -1);
-        let langkahx = ax * Math.min(kecepatan, Math.abs(dx));
-        let langkahy = ay * Math.min(kecepatan, Math.abs(dy));
-
-        let translasi = mx.create_translasi(langkahx, langkahy);
-        let posisibaru = mx.transform_point(posisi, translasi);
-        posisi = { x: posisibaru.x, y: posisibaru.y };
-        g.x = posisi.x;
-        g.y = posisi.y;
-        gambar();
-
-        if(posisi.x == tujuanx && posisi.y == tujuany){
-            jatuhgarasi();
-        } else {
-            requestAnimationFrame(gerakdorong);
-        }
-    }
-    requestAnimationFrame(gerakdorong);
+function ulanggame(){
+    mulaigame();
+    gambar();
 }
 
 function animasigarasi(){
-    for(let i=0;i<kotakgarasi.length;i++){
-        let g = kotakgarasi[i];
-        let langkahx = g.arahx * g.speed;
-        let langkahy = g.arahy * g.speed;
-        let translasi = mx.create_translasi(langkahx, langkahy);
-        let posisibaru = mx.transform_point({ x: g.x, y: g.y }, translasi);
-        g.x = posisibaru.x;
-        g.y = posisibaru.y;
+    for(let i=0;i<kotak_garasi.length;i++){
+        let garasi_skrg = kotak_garasi[i];
+        let langkahy = garasi_skrg.arahy * garasi_skrg.speed;
+        let translasi = mx.create_translasi(0, langkahy);
+        let posisi_baru = mx.transform_point({ x: garasi_skrg.x, y: garasi_skrg.y }, translasi);
+        garasi_skrg.y = posisi_baru.y;
 
-        if(g.arahy != 0){
-            if(g.y >= g.y2){
-                g.y = g.y2;
-                g.arahy = -1;
-            } else if(g.y <= g.y1){
-                g.y = g.y1;
-                g.arahy = 1;
-            }
-        }
-        if(g.arahx != 0){
-            if(g.x >= g.x2){
-                g.x = g.x2;
-                g.arahx = -1;
-            } else if(g.x <= g.x1){
-                g.x = g.x1;
-                g.arahx = 1;
-            }
+        if(garasi_skrg.y >= garasi_skrg.y2){
+            garasi_skrg.y = garasi_skrg.y2;
+            garasi_skrg.arahy = -1;
+        } else if(garasi_skrg.y <= garasi_skrg.y1){
+            garasi_skrg.y = garasi_skrg.y1;
+            garasi_skrg.arahy = 1;
         }
     }
 
     if(sliding == false && selesai == false){
-        let kena = ceknabrak();
-        if(kena){
-            doronggarasi(kena);
-        } else {
+        if(ceknabrak()){
+            ulanggame();
+        } else{
             gambar();
         }
     }
     requestAnimationFrame(animasigarasi);
 }
 
-function slide(arahx, arahy) {
-    if (sliding == false && selesai == false) {
+function slide(arahx, arahy){
+    if (sliding == false && selesai == false){
         let targetx = posisi.x;
         let targety = posisi.y;
-        if (arahx > 0) {
+        if (arahx > 0){
             targetx = canvas_handler.width - ukuran;
         }
-        if (arahx < 0) {
+        if (arahx < 0){
             targetx = 0;
         }
-        if (arahy > 0) {
+        if (arahy > 0){
             targety = canvas_handler.height - ukuran;
         }
-        if (arahy < 0) {
+        if (arahy < 0){
             targety = 0;
         }
 
-        for (let i = 0; i < dinding.length; i++) {
+        for (let i = 0; i < dinding.length; i++){
             let poly = dinding[i];
             let dx = poly[0].x;
             let dy = poly[0].y;
             let dw = poly[1].x - poly[0].x;
             let dh = poly[3].y - poly[0].y;
 
-            if (arahx > 0) {
-                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x) {
-                    targetx = Math.min(targetx, dx - ukuran);
+            if (arahx > 0){
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx >= posisi.x){
+                    if (dx - ukuran < targetx) targetx = dx - ukuran;
                 }
-            } else if (arahx < 0) {
-                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x + ukuran) {
-                    targetx = Math.max(targetx, dx + dw);
+            } else if (arahx < 0){
+                if (posisi.y < dy + dh && posisi.y + ukuran > dy && dx + dw <= posisi.x + ukuran){
+                    if (dx + dw > targetx) targetx = dx + dw;
                 }
-            } else if (arahy > 0) {
-                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y) {
-                    targety = Math.min(targety, dy - ukuran);
+            } else if (arahy > 0){
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy >= posisi.y){
+                    if (dy - ukuran < targety) targety = dy - ukuran;
                 }
-            } else if (arahy < 0) {
-                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y + ukuran) {
-                    targety = Math.max(targety, dy + dh);
+            } else if (arahy < 0){
+                if (posisi.x < dx + dw && posisi.x + ukuran > dx && dy + dh <= posisi.y + ukuran){
+                    if (dy + dh > targety) targety = dy + dh;
                 }
             }
         }
 
         // cek sudah nabrak atau blm
-        if (targetx != posisi.x || targety != posisi.y) {
+        if (targetx != posisi.x || targety != posisi.y){
             sliding = true;
             let kecepatan = 18;
-            let awalslide = { x: posisi.x, y: posisi.y };
+            let titik_awal = { x: posisi.x, y: posisi.y };
 
-            function gerak() {
-                if (sliding == true) {
-                    let langkahx = arahx * Math.min(kecepatan, Math.abs(targetx - posisi.x));
-                    let langkahy = arahy * Math.min(kecepatan, Math.abs(targety - posisi.y));
+            function gerak(){
+                if (sliding == true){
+                    let langkahx = arahx * kecepatan;
+                    let langkahy = arahy * kecepatan;
                     let translasi = mx.create_translasi(langkahx, langkahy);
-                    let posisibaru = mx.transform_point(posisi, translasi);
-                    let barux = Math.round(posisibaru.x);
-                    let baruy = Math.round(posisibaru.y);
+                    let posisi_baru = mx.transform_point(posisi, translasi);
+                    posisi = { x: posisi_baru.x, y: posisi_baru.y };
 
-                    let minx = Math.min(awalslide.x, barux);
-                    let miny = Math.min(awalslide.y, baruy);
-                    let lebarjejak = Math.abs(barux - awalslide.x) + ukuran;
-                    let tinggijejak = Math.abs(baruy - awalslide.y) + ukuran;
-                    jejaksekarang = { x: minx, y: miny, w: lebarjejak, h: tinggijejak };
-                    posisi = { x: barux, y: baruy };
+                    if (arahx > 0 && posisi.x > targetx) posisi.x = targetx;
+                    if (arahx < 0 && posisi.x < targetx) posisi.x = targetx;
+                    if (arahy > 0 && posisi.y > targety) posisi.y = targety;
+                    if (arahy < 0 && posisi.y < targety) posisi.y = targety;
 
-                    let kena = ceknabrak();
-                    gambar();
+                    if (arahx > 0){
+                        jejak_sekarang = { x: titik_awal.x, y: titik_awal.y, w: posisi.x - titik_awal.x + ukuran, h: ukuran };
+                    } else if (arahx < 0){
+                        jejak_sekarang = { x: posisi.x, y: posisi.y, w: titik_awal.x - posisi.x + ukuran, h: ukuran };
+                    } else if (arahy > 0){
+                        jejak_sekarang = { x: titik_awal.x, y: titik_awal.y, w: ukuran, h: posisi.y - titik_awal.y + ukuran };
+                    } else if (arahy < 0){
+                        jejak_sekarang = { x: posisi.x, y: posisi.y, w: ukuran, h: titik_awal.y - posisi.y + ukuran };
+                    }
 
-                    if (kena) {
-                        jejak.push(jejaksekarang);
-                        jejaksekarang = null;
-                        doronggarasi(kena);
+                    if (ceknabrak()){
+                        ulanggame();
                         return;
                     }
 
-                    if (posisi.x == targetx && posisi.y == targety) {
+                    gambar();
+
+                    if (posisi.x == targetx && posisi.y == targety){
                         sliding = false;
-                        jejak.push(jejaksekarang);
-                        jejaksekarang = null;
+                        jejak.push(jejak_sekarang);
+                        jejak_sekarang = null;
                         cek_win()
-                    } else {
+                    } else{
                         requestAnimationFrame(gerak);
                     }
                 }
@@ -455,18 +344,18 @@ function slide(arahx, arahy) {
 gambar();
 requestAnimationFrame(animasigarasi);
 
-window.addEventListener("keydown", function (e) {
+window.addEventListener("keydown", function (e){
     let tombol = e.key.toLowerCase();
-    if (tombol == "arrowup" || tombol == "w") {
+    if (tombol == "arrowup" || tombol == "w"){
         slide(0, -1);
         e.preventDefault();
-    } else if (tombol == "arrowdown" || tombol == "s") {
+    } else if (tombol == "arrowdown" || tombol == "s"){
         slide(0, 1);
         e.preventDefault();
-    } else if (tombol == "arrowleft" || tombol == "a") {
+    } else if (tombol == "arrowleft" || tombol == "a"){
         slide(-1, 0);
         e.preventDefault();
-    } else if (tombol == "arrowright" || tombol == "d") {
+    } else if (tombol == "arrowright" || tombol == "d"){
         slide(1, 0);
         e.preventDefault();
     }
