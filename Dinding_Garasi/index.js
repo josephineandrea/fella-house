@@ -346,15 +346,11 @@ window.addEventListener("keydown", function (e){
     let tombol = e.key.toLowerCase();
     if (tombol == "arrowup" || tombol == "w"){
         slide(0, -1);
-        e.preventDefault();
     } else if (tombol == "arrowdown" || tombol == "s"){
         slide(0, 1);
-        e.preventDefault();
     } else if (tombol == "arrowleft" || tombol == "a"){
         slide(-1, 0);
-        e.preventDefault();
     } else if (tombol == "arrowright" || tombol == "d"){
         slide(1, 0);
-        e.preventDefault();
     }
 });
