@@ -215,30 +215,30 @@ function gambarangin(){
     let warnaangin = { r: 70, g: 160, b: 225 };
     for (let i = 0; i < data_kipas.length; i++){
         let kipas_skrg = data_kipas[i];
-        if (kipas_skrg.aktif == false) continue;
-
-        if (kipas_skrg.arahx > 0){
-            for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
-                for (let gx = kipas_skrg.x + ukuran + 6; gx < kipas_skrg.lubangx - 10; gx += 22){
-                    lib.dda_line(gx, kipas_skrg.y + baris_angin, gx + 12, kipas_skrg.y + baris_angin, warnaangin);
+        if (kipas_skrg.aktif == true){
+            if (kipas_skrg.arahx > 0){
+                for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
+                    for (let gx = kipas_skrg.x + ukuran + 6; gx < kipas_skrg.lubangx - 10; gx += 22){
+                        lib.dda_line(gx, kipas_skrg.y + baris_angin, gx + 12, kipas_skrg.y + baris_angin, warnaangin);
+                    }
                 }
-            }
-        } else if (kipas_skrg.arahx < 0){
-            for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
-                for (let gx = kipas_skrg.x - 6; gx > kipas_skrg.lubangx + ukuran + 10; gx -= 22){
-                    lib.dda_line(gx, kipas_skrg.y + baris_angin, gx - 12, kipas_skrg.y + baris_angin, warnaangin);
+            } else if (kipas_skrg.arahx < 0){
+                for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
+                    for (let gx = kipas_skrg.x - 6; gx > kipas_skrg.lubangx + ukuran + 10; gx -= 22){
+                        lib.dda_line(gx, kipas_skrg.y + baris_angin, gx - 12, kipas_skrg.y + baris_angin, warnaangin);
+                    }
                 }
-            }
-        } else if (kipas_skrg.arahy > 0){
-            for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
-                for (let gy = kipas_skrg.y + ukuran + 6; gy < kipas_skrg.lubangy - 10; gy += 22){
-                    lib.dda_line(kipas_skrg.x + baris_angin, gy, kipas_skrg.x + baris_angin, gy + 12, warnaangin);
+            } else if (kipas_skrg.arahy > 0){
+                for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
+                    for (let gy = kipas_skrg.y + ukuran + 6; gy < kipas_skrg.lubangy - 10; gy += 22){
+                        lib.dda_line(kipas_skrg.x + baris_angin, gy, kipas_skrg.x + baris_angin, gy + 12, warnaangin);
+                    }
                 }
-            }
-        } else if (kipas_skrg.arahy < 0){
-            for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
-                for (let gy = kipas_skrg.y - 6; gy > kipas_skrg.lubangy + ukuran + 10; gy -= 22){
-                    lib.dda_line(kipas_skrg.x + baris_angin, gy, kipas_skrg.x + baris_angin, gy - 12, warnaangin);
+            } else if (kipas_skrg.arahy < 0){
+                for (let baris_angin = 14; baris_angin <= 40; baris_angin += 13){
+                    for (let gy = kipas_skrg.y - 6; gy > kipas_skrg.lubangy + ukuran + 10; gy -= 22){
+                        lib.dda_line(kipas_skrg.x + baris_angin, gy, kipas_skrg.x + baris_angin, gy - 12, warnaangin);
+                    }
                 }
             }
         }
@@ -479,27 +479,27 @@ function cektombol(){
 function cekkipas(){
     for (let i = 0; i < data_kipas.length; i++){
         let kipas_skrg = data_kipas[i];
-        if (kipas_skrg.aktif == false) continue;
-
-        if (kipas_skrg.arahx > 0){
-            if (posisi.y + ukuran > kipas_skrg.y + 12 && posisi.y < kipas_skrg.y + ukuran - 12 && posisi.x >= kipas_skrg.x + ukuran && posisi.x <= kipas_skrg.lubangx){
-                posisi.y = kipas_skrg.y;
-                return kipas_skrg;
-            }
-        } else if (kipas_skrg.arahx < 0){
-            if (posisi.y + ukuran > kipas_skrg.y + 12 && posisi.y < kipas_skrg.y + ukuran - 12 && posisi.x <= kipas_skrg.x - ukuran && posisi.x >= kipas_skrg.lubangx){
-                posisi.y = kipas_skrg.y;
-                return kipas_skrg;
-            }
-        } else if (kipas_skrg.arahy > 0){
-            if (posisi.x + ukuran > kipas_skrg.x + 12 && posisi.x < kipas_skrg.x + ukuran - 12 && posisi.y >= kipas_skrg.y + ukuran && posisi.y <= kipas_skrg.lubangy){
-                posisi.x = kipas_skrg.x;
-                return kipas_skrg;
-            }
-        } else if (kipas_skrg.arahy < 0){
-            if (posisi.x + ukuran > kipas_skrg.x + 12 && posisi.x < kipas_skrg.x + ukuran - 12 && posisi.y <= kipas_skrg.y - ukuran && posisi.y >= kipas_skrg.lubangy){
-                posisi.x = kipas_skrg.x;
-                return kipas_skrg;
+        if (kipas_skrg.aktif == true){
+            if (kipas_skrg.arahx > 0){
+                if (posisi.y + ukuran > kipas_skrg.y + 12 && posisi.y < kipas_skrg.y + ukuran - 12 && posisi.x >= kipas_skrg.x + ukuran && posisi.x <= kipas_skrg.lubangx){
+                    posisi.y = kipas_skrg.y;
+                    return kipas_skrg;
+                }
+            } else if (kipas_skrg.arahx < 0){
+                if (posisi.y + ukuran > kipas_skrg.y + 12 && posisi.y < kipas_skrg.y + ukuran - 12 && posisi.x <= kipas_skrg.x - ukuran && posisi.x >= kipas_skrg.lubangx){
+                    posisi.y = kipas_skrg.y;
+                    return kipas_skrg;
+                }
+            } else if (kipas_skrg.arahy > 0){
+                if (posisi.x + ukuran > kipas_skrg.x + 12 && posisi.x < kipas_skrg.x + ukuran - 12 && posisi.y >= kipas_skrg.y + ukuran && posisi.y <= kipas_skrg.lubangy){
+                    posisi.x = kipas_skrg.x;
+                    return kipas_skrg;
+                }
+            } else if (kipas_skrg.arahy < 0){
+                if (posisi.x + ukuran > kipas_skrg.x + 12 && posisi.x < kipas_skrg.x + ukuran - 12 && posisi.y <= kipas_skrg.y - ukuran && posisi.y >= kipas_skrg.lubangy){
+                    posisi.x = kipas_skrg.x;
+                    return kipas_skrg;
+                }
             }
         }
     }
@@ -521,7 +521,7 @@ function masukventilasi(){
         localStorage.setItem("ventilasi_finish", "true");
         localStorage.setItem("warna_ventilasi", JSON.stringify({ r: 170, g: 215, b: 235 }));
         localStorage.setItem("baru_selesai", "ventilasi");
-        setTimeout(() =>{
+        setTimeout(() => {
             alert("Yeay! Ventilasi berhasil dibersihkan!");
             window.location.href = "../Main/index.html";
         }, 100);
@@ -649,7 +649,6 @@ function slide(arahx, arahy){
             }
         }
 
-        // cek udh nabrak atau blm
         if (targetx != posisi.x || targety != posisi.y){
             sliding = true;
             let kecepatan = 18;
