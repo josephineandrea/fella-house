@@ -53,8 +53,8 @@ function mulaigame() {
 mulaigame();
 
 function gambardindingbatubata() {
-    let warnabata = { r: 95, g: 105, b: 115 };
-    let warnagaris = { r: 45, g: 52, b: 60 };
+    let warnabata = { r: 120, g: 120, b: 120 };
+    let warnagaris = { r: 1, g: 0, b: 0 };
 
     for (let i = 0; i < dinding.length; i++) {
         let poly = dinding[i];
@@ -75,32 +75,6 @@ function gambardindingbatubata() {
             }
         }
         lib.polygon(poly, warnagaris.r, warnagaris.g, warnagaris.b);
-        let tinggibata = 18;
-        let lebarbata = 27;
-
-        for (let ry = y + tinggibata; ry < y + h - 2; ry += tinggibata) {
-            lib.dda_line(x + 1, ry, x + w - 1, ry, warnagaris);
-        }
-
-        let baris = 0;
-        for (let ry = y; ry < y + h; ry += tinggibata) {
-            let bawah = ry + tinggibata;
-            if (bawah > y + h - 1) {
-                bawah = y + h - 1;
-            }
-
-            let geser = 0;
-            if (baris % 2 == 1) {
-                geser = 13;
-            }
-
-            for (let vx = x + geser; vx < x + w - 2; vx += lebarbata) {
-                if (vx > x + 2) {
-                    lib.dda_line(vx, ry + 1, vx, bawah, warnagaris);
-                }
-            }
-            baris++;
-        }
     }
 }
 
