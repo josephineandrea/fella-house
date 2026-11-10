@@ -7,37 +7,6 @@ const image_data = context.getImageData(0, 0, canvas_handler.width, canvas_handl
 let lib = new graflib(canvas_handler, image_data);
 let mx = new Matrix();
 
-if (!lib.sponge2) {
-    lib.sponge2 = function (x, y, size, warna) {
-        let rx = Math.round(x);
-        let ry = Math.round(y);
-        let s = Math.round(size);
-        let koordinat_sponge = [
-            { x: rx, y: ry },
-            { x: rx + s, y: ry },
-            { x: rx + s, y: ry + s },
-            { x: rx, y: ry + s }
-        ];
-
-        this.polygon(koordinat_sponge, warna.r, warna.g, warna.b);
-        this.floodFillStack(rx + 2, ry + 2, { r: 0, g: 0, b: 0 }, warna);
-        this.polygon(koordinat_sponge, 0, 0, 0);
-
-        let warna_detail_sponge = {
-            r: Math.round(warna.r * 0.7),
-            g: Math.round(warna.g * 0.7),
-            b: Math.round(warna.b * 0.7)
-        };
-
-        this.lingkaran_polar(Math.round(rx + s * 0.3), Math.round(ry + s * 0.35), 2, warna_detail_sponge);
-        this.lingkaran_polar(Math.round(rx + s * 0.7), Math.round(ry + s * 0.3), 3, warna_detail_sponge);
-        this.lingkaran_polar(Math.round(rx + s * 0.45), Math.round(ry + s * 0.7), 2, warna_detail_sponge);
-        this.floodFillStack(Math.round(rx + s * 0.3), Math.round(ry + s * 0.35), warna, warna_detail_sponge);
-        this.floodFillStack(Math.round(rx + s * 0.7), Math.round(ry + s * 0.3), warna, warna_detail_sponge);
-        this.floodFillStack(Math.round(rx + s * 0.45), Math.round(ry + s * 0.7), warna, warna_detail_sponge);
-    };
-}
-
 let inner = { r: 255, g: 233, b: 77 };
 let out = { r: 1, g: 0, b: 0 };
 let ukuran = 54;
@@ -122,7 +91,7 @@ function gambardindingbatubata() {
 
             let geser = 0;
             if (baris % 2 == 1) {
-                geser = Math.round(lebarbata / 2);
+                geser = 13;
             }
 
             for (let vx = x + geser; vx < x + w - 2; vx += lebarbata) {
@@ -135,68 +104,66 @@ function gambardindingbatubata() {
     }
 }
 
-function apakah_dinding(x, y) {
-    for (let i = 0; i < dinding.length; i++) {
-        let poly = dinding[i];
-        let x1 = poly[0].x;
-        let y1 = poly[0].y;
-        let width = poly[1].x - poly[0].x;
-        let height = poly[3].y - poly[0].y;
-        if (x >= x1 && x < x1 + width && y >= y1 && y < y1 + height) {
+function apakah_dinding(x,y){
+    for(let i=0;i<dinding.length;i++){
+        let poly = dinding[i]
+        let x1 = poly[0].x
+        let y1 = poly[0].y
+        let width = poly[1].x-poly[0].x
+        let height = poly[3].y-poly[0].y
+        if(x>=x1 && x<x1+width && y>=y1 && y<y1+height){
             return true;
         }
     }
     return false;
 }
 
-function apakah_track(x, y) {
-    for (let i = 0; i < kotakgarasi.length; i++) {
-        let g = kotakgarasi[i];
-        let x1 = g.x1;
-        let y1 = g.y1;
-        let width = g.x2 - g.x1 + ukuran;
-        let height = g.y2 - g.y1 + ukuran;
-        if (x >= x1 && x < x1 + width && y >= y1 && y < y1 + height) {
+function apakah_track(x,y){
+    for(let i=0;i<kotakgarasi.length;i++){
+        let g = kotakgarasi[i]
+        let x1 = g.x1
+        let y1 = g.y1
+        let width = g.x2-g.x1+ukuran
+        let height = g.y2-g.y1+ukuran
+        if(x>=x1 && x<x1+width && y>=y1 && y<y1+height){
             return true;
         }
     }
     return false;
 }
 
-function apakah_cat(x, y) {
-    for (let i = 0; i < jejak.length; i++) {
+function apakah_cat(x,y){
+    for(let i=0;i<jejak.length;i++){
         let j = jejak[i];
-        if (x >= j.x && x < j.x + j.w && y >= j.y && y < j.y + j.h) {
+        if(x>=j.x && x<j.x+j.w && y>=j.y && y<j.y+j.h){
             return true;
         }
     }
     return false;
 }
 
-function cek_win() {
+function cek_win(){
     let ada_yang_belum_dicat = false;
-    for (let i = 0; i < 8; i++) {
-        for (let j = 0; j < 15; j++) {
-            let x_tengah_kotak = 220 + (j * 54) + 27;
-            let y_tengah_kotak = 74 + (i * 54) + 27;
+    for(let i=0;i<8;i++){
+        for(let j=0;j<15;j++){
+            let x_tengah_kotak = 220+(j*54)+27
+            let y_tengah_kotak = 74+(i*54)+27
 
-            if (apakah_dinding(x_tengah_kotak, y_tengah_kotak) == false &&
-                apakah_track(x_tengah_kotak, y_tengah_kotak) == false &&
-                apakah_cat(x_tengah_kotak, y_tengah_kotak) == false) {
+            if(apakah_dinding(x_tengah_kotak,y_tengah_kotak)==false && apakah_track(x_tengah_kotak,y_tengah_kotak)==false && apakah_cat(x_tengah_kotak,y_tengah_kotak)==false){
                 ada_yang_belum_dicat = true;
             }
         }
     }
 
-    if (ada_yang_belum_dicat == false) {
+    if(ada_yang_belum_dicat == false){
         selesai = true;
         localStorage.setItem("garasi_finish", "true");
-        localStorage.setItem("warna_garasi", JSON.stringify({ r: 215, g: 165, b: 125 }));
+        localStorage.setItem("warna_garasi", JSON.stringify({r:215,g:165,b:125}));
         localStorage.setItem("baru_selesai", "dinding garasi");
-        setTimeout(() => {
+        setTimeout(()=>{
             alert("Yeay! Dinding garasi berhasil dicat!");
             window.location.href = "../Main/index.html";
-        }, 150);
+        }, 100);
     }
 }
 
@@ -206,10 +173,10 @@ function gambartrack() {
 
     for (let i = 0; i < kotakgarasi.length; i++) {
         let g = kotakgarasi[i];
-        let x = Math.round(g.x1);
-        let y = Math.round(g.y1);
-        let w = Math.round(g.x2 - g.x1 + ukuran);
-        let h = Math.round(g.y2 - g.y1 + ukuran);
+        let x = g.x1;
+        let y = g.y1;
+        let w = g.x2 - g.x1 + ukuran;
+        let h = g.y2 - g.y1 + ukuran;
 
         for (let py = y; py < y + h; py++) {
             for (let px = x; px < x + w; px++) {
@@ -312,29 +279,29 @@ function gambar() {
     context.putImageData(image_data, 0, 0);
 }
 
-function ceknabrak() {
+function ceknabrak(){
     let margin = 6;
-    for (let i = 0; i < kotakgarasi.length; i++) {
+    for(let i=0;i<kotakgarasi.length;i++){
         let g = kotakgarasi[i];
         let kena = posisi.x + margin < g.x + ukuran - margin &&
                    posisi.x + ukuran - margin > g.x + margin &&
                    posisi.y + margin < g.y + ukuran - margin &&
                    posisi.y + ukuran - margin > g.y + margin;
-        if (kena) {
+        if(kena){
             return g;
         }
     }
     return null;
 }
 
-function jatuhgarasi() {
-    function animasijatuh() {
+function jatuhgarasi(){
+    function animasijatuh(){
         ukuran_sponge -= 4;
         let translasi = mx.create_translasi(2, 2);
         let posisibaru = mx.transform_point(posisi, translasi);
-        posisi = { x: Math.round(posisibaru.x), y: Math.round(posisibaru.y) };
+        posisi = { x: posisibaru.x, y: posisibaru.y };
 
-        if (ukuran_sponge <= 20) {
+        if(ukuran_sponge <= 20){
             mulaigame();
             gambar();
         } else {
@@ -345,19 +312,19 @@ function jatuhgarasi() {
     requestAnimationFrame(animasijatuh);
 }
 
-function doronggarasi(g) {
+function doronggarasi(g){
     sliding = true;
     let tujuanx = g.arahx >= 0 ? g.x2 : g.x1;
     let tujuany = g.arahy >= 0 ? g.y2 : g.y1;
-    if (g.arahx == 0) {
+    if(g.arahx == 0){
         tujuanx = g.x1;
     }
-    if (g.arahy == 0) {
+    if(g.arahy == 0){
         tujuany = g.y1;
     }
     let kecepatan = 10;
 
-    function gerakdorong() {
+    function gerakdorong(){
         let dx = tujuanx - posisi.x;
         let dy = tujuany - posisi.y;
         let ax = dx == 0 ? 0 : (dx > 0 ? 1 : -1);
@@ -367,12 +334,12 @@ function doronggarasi(g) {
 
         let translasi = mx.create_translasi(langkahx, langkahy);
         let posisibaru = mx.transform_point(posisi, translasi);
-        posisi = { x: Math.round(posisibaru.x), y: Math.round(posisibaru.y) };
+        posisi = { x: posisibaru.x, y: posisibaru.y };
         g.x = posisi.x;
         g.y = posisi.y;
         gambar();
 
-        if (posisi.x == tujuanx && posisi.y == tujuany) {
+        if(posisi.x == tujuanx && posisi.y == tujuany){
             jatuhgarasi();
         } else {
             requestAnimationFrame(gerakdorong);
@@ -381,8 +348,8 @@ function doronggarasi(g) {
     requestAnimationFrame(gerakdorong);
 }
 
-function animasigarasi() {
-    for (let i = 0; i < kotakgarasi.length; i++) {
+function animasigarasi(){
+    for(let i=0;i<kotakgarasi.length;i++){
         let g = kotakgarasi[i];
         let langkahx = g.arahx * g.speed;
         let langkahy = g.arahy * g.speed;
@@ -391,29 +358,29 @@ function animasigarasi() {
         g.x = posisibaru.x;
         g.y = posisibaru.y;
 
-        if (g.arahy != 0) {
-            if (g.y >= g.y2) {
+        if(g.arahy != 0){
+            if(g.y >= g.y2){
                 g.y = g.y2;
                 g.arahy = -1;
-            } else if (g.y <= g.y1) {
+            } else if(g.y <= g.y1){
                 g.y = g.y1;
                 g.arahy = 1;
             }
         }
-        if (g.arahx != 0) {
-            if (g.x >= g.x2) {
+        if(g.arahx != 0){
+            if(g.x >= g.x2){
                 g.x = g.x2;
                 g.arahx = -1;
-            } else if (g.x <= g.x1) {
+            } else if(g.x <= g.x1){
                 g.x = g.x1;
                 g.arahx = 1;
             }
         }
     }
 
-    if (sliding == false && selesai == false) {
+    if(sliding == false && selesai == false){
         let kena = ceknabrak();
-        if (kena) {
+        if(kena){
             doronggarasi(kena);
         } else {
             gambar();
@@ -465,6 +432,7 @@ function slide(arahx, arahy) {
             }
         }
 
+        // cek sudah nabrak atau blm
         if (targetx != posisi.x || targety != posisi.y) {
             sliding = true;
             let kecepatan = 18;
@@ -500,7 +468,7 @@ function slide(arahx, arahy) {
                         sliding = false;
                         jejak.push(jejaksekarang);
                         jejaksekarang = null;
-                        cek_win();
+                        cek_win()
                     } else {
                         requestAnimationFrame(gerak);
                     }
@@ -510,7 +478,6 @@ function slide(arahx, arahy) {
         }
     }
 }
-
 gambar();
 requestAnimationFrame(animasigarasi);
 
